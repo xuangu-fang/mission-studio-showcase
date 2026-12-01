@@ -16,5 +16,6 @@ artifacts/
 .idea/
 .vscode/
 .DS_Store
+__pycache__/
 Thumbs.db
 Desktop.ini
