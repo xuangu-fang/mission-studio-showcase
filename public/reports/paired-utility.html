@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paired site utility · WorldStrat and CloudSEN12+</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:Inter,system-ui,sans-serif;color:#202d35;background:#f7f8f5;font-size:16px;line-height:1.55}
+body{margin:0} main{max-width:71rem;margin:auto;padding:2.5rem clamp(1rem,4vw,3rem) 4rem}
+h1,h2{line-height:1.15;letter-spacing:-.027em}h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(2.1rem,5vw,3.7rem);max-width:18ch;margin:.4em 0}
+h2{font-size:1.5rem;margin:0 0 .4rem}p{max-width:78ch;margin:.55rem 0 1rem}a{color:#07564e}
+a:focus-visible,summary:focus-visible,.scroll:focus-visible{outline:3px solid #b05d00;outline-offset:3px}
+.download{display:inline-block;background:#10584c;color:white;border-radius:.35rem;text-decoration:none;padding:.65rem 1rem;margin:.3rem 0 .4rem;font-weight:650}
+section{margin-top:2rem;padding-top:1.5rem;border-top:1px solid #c8d2cb}
+.scroll{overflow-x:auto;max-width:100%}table{border-collapse:collapse;min-width:41rem;width:100%;font-variant-numeric:tabular-nums;font-size:.9rem}
+thead{background:#e9efeb}th,td{padding:.65rem;text-align:left;border-bottom:1px solid #d3dcd6}th[scope=row]{font-weight:600}
+caption{text-align:left;padding:.4rem 0 .65rem;color:#43544a}td{white-space:nowrap}details{margin-top:1rem}summary{cursor:pointer;color:#07564e;font-weight:650;padding:.35rem 0}
+pre{width:fit-content;max-width:100%;overflow:auto;padding:.75rem 1rem;background:#e7ede8;border-radius:.35rem;color:#1a342c}footer{margin-top:1.8rem;color:#495751;font-size:.91rem}
+.mobile-table-help{display:none}
+@media(max-width:42rem){main{padding-top:1.4rem}.mobile-table-help{display:block;color:#43544a;font-size:.88rem}.scroll{padding-bottom:.35rem}table{font-size:.83rem}caption{width:calc(100vw - 3rem)}th,td{padding:.55rem}section{margin-top:1.5rem}}
+</style>
+<main>
+<header>
+<nav aria-label="Research reports"><a href="evidence-review.html">Return to the interactive study</a> · <a href="index.html">Research reports</a></nav>
+<h1>What did a paid reading change?</h1>
+<p>Anonymous site counts let you recalculate the gain or loss from buying one delayed reading in two Earth-observation studies. A correct delivery earns 1 unit, an error costs 2 and each order costs 0.1.</p>
+<a class="download" href="paired-utility-evidence.zip" download>Download ledgers and verifier (ZIP)</a>
+<p lang="zh-CN">公开数据包包含两项研究的匿名逐地点计数和标准库复算程序。两个主要对照的区间都包含零。表中另列免费策略、同单遮蔽，以及对所有地点购买或只更新所查产品时的差值。</p>
+<p class="mobile-table-help">Swipe the tables sideways to see both intervals and the site counts.</p>
+</header>
+<section><h2>E · WorldStrat</h2><p>113 paired sites · 904 delivery opportunities per policy</p><div class='scroll' tabindex='0' role='region' aria-label='Paired utility contrasts'><table><caption>Left policy minus right policy, in utility units per site</caption><thead><tr><th>Comparison</th><th>Mean</th><th>Protocol 95%</th><th>Exact bootstrap 95%</th><th>Positive / negative / tied sites</th></tr></thead><tbody><tr><th scope='row'>Horizon − development-selected rival</th><td>+0.07876</td><td>[-0.07436, +0.24604]</td><td>[-0.08230, +0.25044]</td><td>20 / 7 / 86</td></tr><tr><th scope='row'>Horizon − same orders, signal hidden</th><td>+1.33628</td><td>[+0.79646, +1.87611]</td><td>[+0.80531, +1.86726]</td><td>40 / 9 / 64</td></tr><tr><th scope='row'>Horizon − original free policy</th><td>+1.26106</td><td>[+0.72296, +1.79739]</td><td>[+0.73097, +1.79204]</td><td>40 / 45 / 28</td></tr><tr><th scope='row'>Always buy, visible − always buy, hidden</th><td>+1.32743</td><td>[+0.78739, +1.87633]</td><td>[+0.77876, +1.87611]</td><td>43 / 14 / 56</td></tr></tbody></table></div><details><summary>Delivery and order counts</summary><div class='scroll' tabindex='0' role='region' aria-label='Delivery and order counts'><table><caption>Delivery quality and coverage across all sites</caption><thead><tr><th>Policy</th><th>Good</th><th>Bad</th><th>Orders</th><th>Coverage</th><th>Error among deliveries</th></tr></thead><tbody><tr><th scope='row'>Full-horizon shared-witness value of information</th><td>237</td><td>43</td><td>85</td><td>280 / 904</td><td>43 / 280</td></tr><tr><th scope='row'>Development-selected supervised purchase gate</th><td>221</td><td>39</td><td>94</td><td>260 / 904</td><td>39 / 260</td></tr><tr><th scope='row'>Same shared-witness orders, returned bit hidden</th><td>0</td><td>0</td><td>85</td><td>0 / 904</td><td>undefined (0 / 0)</td></tr><tr><th scope='row'>Original development-selected free policy</th><td>0</td><td>0</td><td>0</td><td>0 / 904</td><td>undefined (0 / 0)</td></tr><tr><th scope='row'>Always purchase the shared witness and use its reading</th><td>250</td><td>50</td><td>113</td><td>300 / 904</td><td>50 / 300</td></tr><tr><th scope='row'>Always purchase the shared witness and hide its reading</th><td>0</td><td>0</td><td>113</td><td>0 / 904</td><td>undefined (0 / 0)</td></tr></tbody></table></div></details></section>
+<section><h2>F · CloudSEN12+</h2><p>196 paired sites · 1,568 delivery opportunities per policy</p><div class='scroll' tabindex='0' role='region' aria-label='Paired utility contrasts'><table><caption>Left policy minus right policy, in utility units per site</caption><thead><tr><th>Comparison</th><th>Mean</th><th>Protocol 95%</th><th>Exact bootstrap 95%</th><th>Positive / negative / tied sites</th></tr></thead><tbody><tr><th scope='row'>Horizon − development-selected rival</th><td>+0.06378</td><td>[-0.00459, +0.12654]</td><td>[-0.00306, +0.12755]</td><td>24 / 4 / 168</td></tr><tr><th scope='row'>Horizon − same orders, signal hidden</th><td>+0.09694</td><td>[+0.04082, +0.15306]</td><td>[+0.04082, +0.15816]</td><td>13 / 1 / 182</td></tr><tr><th scope='row'>Horizon − original free policy</th><td>+0.07551</td><td>[+0.02142, +0.13214]</td><td>[+0.02245, +0.13469]</td><td>13 / 19 / 164</td></tr><tr><th scope='row'>Horizon − same orders, checked product only</th><td>-0.01020</td><td>[-0.03061, +0.00000]</td><td>[-0.03061, +0.00000]</td><td>0 / 1 / 195</td></tr></tbody></table></div><details><summary>Delivery and order counts</summary><div class='scroll' tabindex='0' role='region' aria-label='Delivery and order counts'><table><caption>Delivery quality and coverage across all sites</caption><thead><tr><th>Policy</th><th>Good</th><th>Bad</th><th>Orders</th><th>Coverage</th><th>Error among deliveries</th></tr></thead><tbody><tr><th scope='row'>Full-horizon value of information over the one-query menu</th><td>658</td><td>25</td><td>32</td><td>683 / 1568</td><td>25 / 683</td></tr><tr><th scope='row'>Development-selected sum of marginal conditional mutual informations</th><td>648</td><td>25</td><td>57</td><td>673 / 1568</td><td>25 / 673</td></tr><tr><th scope='row'>Same orders and query targets, returned bit hidden</th><td>651</td><td>31</td><td>32</td><td>682 / 1568</td><td>31 / 682</td></tr><tr><th scope='row'>Original development-selected free operating point</th><td>652</td><td>31</td><td>0</td><td>683 / 1568</td><td>31 / 683</td></tr><tr><th scope='row'>Same orders and targets, use the reading only for the checked product</th><td>658</td><td>24</td><td>32</td><td>682 / 1568</td><td>24 / 682</td></tr></tbody></table></div></details></section>
+<section>
+<h2>Check the numbers</h2>
+<p>Extract the download, open its directory and run the following command with Python 3.9 or later. Add <code>--json</code> for all numerators and denominators. The verifier needs only the files in the ZIP.</p>
+<pre><code>python3 -I verify.py</code></pre>
+<p>Both arms face the same eight opportunities per site. An order displaces the first delivery and the reading becomes available in slot 3. The masked arm keeps the original orders, fees and deadlines and hides the returned bit. The free arm keeps the first slot.</p>
+<p>The protocol interval uses 2,000 whole-site paired resamples. The second interval computes exact discrete percentiles of that same empirical resampling law. Each interval concerns one comparison. Both primary intervals include zero. A full site census gives the actual differences for these scored locations.</p>
+<p>With orders and deliveries fixed, raising the fee by Δf changes an arm’s utility by −Δf per order. At a different price or deadline, the policy can choose other orders. A reading can also induce mistaken deliveries.</p>
+</section>
+<footer>
+<p>WorldStrat by Cornebise, Oršolić and Kalaitzis uses SPOT imagery © Airbus DS (CC BY-NC 4.0) and modified Copernicus Sentinel data. CloudSEN12+ by Aybar and coauthors provides the expert cloud reference (CC0 1.0) with ESA WorldCover 2020 v100 among the auxiliary features (CC BY 4.0). <a href="https://zenodo.org/records/15382551">WorldStrat</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/39281010/">CloudSEN12+ paper</a> · <a href="https://huggingface.co/datasets/tacofoundation/cloudsen12">CloudSEN12+ data</a> · <a href="https://esa-worldcover.org/en/data-access">WorldCover</a></p>
+</footer>
+</main>
+</html>
