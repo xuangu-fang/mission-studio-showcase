@@ -1291,7 +1291,7 @@ export function App() {
       </header>
 
       <nav className="case-switcher" aria-label="演示场景">
-        <div><span className="eyebrow">MISSION CASES</span><b>选择任务</b></div>
+        <div><a className="evidence-report-link" href={`${import.meta.env.BASE_URL}reports/evidence-review.html`}>真实数据实验 ↗</a><b>选择任务</b></div>
         {SCENARIOS.map((item, index) => (
           <button
             className={scenario.id === item.id ? "active" : ""}

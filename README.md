@@ -4,6 +4,8 @@ Mission Studio Showcase 是 Mission Intelligence 系统面向公众的浏览器�
 
 在线演示：[xuangu-fang.github.io/mission-studio-showcase](https://xuangu-fang.github.io/mission-studio-showcase/)
 
+在真实遥感档案上选择要购买的复核，查看同一地点最终交付的合格产品与误发数。[一次复核值多少](https://xuangu-fang.github.io/mission-studio-showcase/reports/evidence-review.html)
+
 仓库目前已进入 **Showcase Gate A 的多场景可运行纵切**：浏览器可以完全离线地验证并回放三组 fixed/adaptive public trace，所有任务视图都由各自同一条有序事件流驱动。
 
 配套的私有 `mission-studio` 仓库负责 Mission Compiler、Agent Gateway、validator、planner、deterministic engine、高保真 adapter、私有 casefile 与内部部署。本公开仓库不导入任何私有源代码，只消费经过清理、带版本的 public contract 与 fixture。

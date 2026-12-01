@@ -39,6 +39,7 @@ jobs:
       - name: Smoke test Pages subpath artifacts
         run: |
           test -f apps/web/dist/index.html
+          test -f apps/web/dist/reports/evidence-review.html
           test -f apps/web/dist/fixtures/adaptive-hsi/v0.1.0/manifest.json
           test -f apps/web/dist/fixtures/wildfire-response/v0.1.0/manifest.json
           test -f apps/web/dist/fixtures/maritime-sar/v0.1.0/manifest.json

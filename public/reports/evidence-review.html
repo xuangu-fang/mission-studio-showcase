@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="用真实地面遥感档案，选择付费复核并检验它怎样影响交付。">
+  <title>一次复核值多少 · Mission Studio</title>
+  <style>
+    :root{color-scheme:light;--ink:#172c31;--muted:#49636a;--teal:#075e5c;--edge:#cedad6;--page:#f4f3ed;--paper:#fffefa;--accent:#a34729;font-family:Inter,"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--page)}
+    *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}main,header,footer{width:min(100% - 40px,1000px);margin:auto}
+    nav{display:flex;justify-content:space-between;gap:14px;padding:20px 0;border-bottom:1px solid var(--edge);font-size:.85rem;color:var(--muted)}
+    a{color:var(--teal);text-underline-offset:.23em}nav a{text-decoration:none}h1,h2,h3,p{margin:0}header h1{font-size:clamp(2.1rem,6vw,4.5rem);letter-spacing:-.045em;line-height:1.2;margin:30px 0 14px}header p{font-size:1.1rem;max-width:730px;line-height:1.75;color:var(--muted)}
+    h2{font-size:clamp(1.45rem,3vw,2.1rem);line-height:1.4;letter-spacing:-.025em}h3{font-size:1.05rem}p,li,td,th,small{line-height:1.7}
+    main section{margin-top:38px}main section+section{padding-top:26px;border-top:1px solid var(--edge)}.deck{margin:8px 0 18px;color:var(--muted);max-width:790px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:26px 0 14px}.stats div{background:var(--paper);border:1px solid var(--edge);padding:14px 17px;border-radius:8px}
+    .stats b{font-size:clamp(1.4rem,3.8vw,2.2rem);display:block;line-height:1.3;font-variant-numeric:tabular-nums}.stats span{font-size:.87rem;color:var(--muted)}
+    .panel{background:var(--paper);border:1px solid var(--edge);border-radius:12px;padding:clamp(16px,2.5vw,28px)}
+    .controls{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:14px 0}label{font-size:.84rem;color:var(--muted);display:grid;gap:4px}select,button{font:inherit;min-height:42px;border-radius:6px;padding:8px 12px}
+    select{background:white;border:1px solid #a1b4ae;color:var(--ink)}button{border:0;background:var(--teal);color:white;cursor:pointer;font-weight:650}button:disabled{background:#d8dfdb;color:#52605c;cursor:default}
+    button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #e2904e;outline-offset:2px}.mapwrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.map{position:relative;display:inline-block;line-height:0;width:160px;max-width:100%}
+    .map img{width:100%;aspect-ratio:1;image-rendering:pixelated;border-radius:5px}.map::after{content:"";position:absolute;inset:0;background-image:linear-gradient(to right,transparent calc(100% - 1px),#ffffff85 1px),linear-gradient(to bottom,transparent calc(100% - 1px),#ffffff85 1px);background-size:25% 25%;border-radius:5px;pointer-events:none}
+    .legend{color:var(--muted);font-size:.82rem;max-width:260px}.live{min-height:2.6em;margin:16px 0 4px;padding:10px 14px;border-left:4px solid var(--teal);background:#edf5ef;line-height:1.6}
+    .slots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:12px 0}.tile{display:grid;gap:4px;align-content:start;border:1px solid var(--edge);border-radius:5px;padding:8px 6px;background:#f9faf7;min-height:74px;font-size:.78rem;overflow-wrap:anywhere}.tile b{font-size:.86rem}.tile em{font-style:normal;color:var(--muted)}.tile.good{border-color:#408173}.tile.bad{background:#fbefe9;border-color:#be785e;color:#7c321c}
+    .ledger{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}.ledger div{padding:16px;background:var(--paper);border-left:3px solid var(--teal)}.ledger strong{display:block;margin:5px 0;font-variant-numeric:tabular-nums}.ledger span{font-size:.88rem;color:var(--muted)}
+    footer{border-top:1px solid var(--edge);margin-top:32px;padding:20px 0 35px;color:var(--muted);font-size:.83rem}footer p{margin:5px 0}
+    @media(max-width:650px){main,header,footer{width:calc(100% - 26px)}.slots{grid-template-columns:repeat(4,minmax(0,1fr))}.stats{gap:5px}.stats div{padding:10px 7px}.stats span{font-size:.76rem}.ledger{grid-template-columns:1fr}.mapwrap{gap:10px}.legend{flex:1;min-width:110px}}
+  </style>
+</head>
+<body>
+<header>
+  <nav><a href="index.html">← 研究目录</a><span>Mission Studio / 遥感产品验收</span></nav>
+  <h1>一次复核值多少</h1>
+  <p>八件产品即将到期。你可以用第一个交付机会请专家检查一块区域，第三个机会开始时收到答案。值得买哪一块？</p>
+  <div class="stats">
+    <div><b>196</b><span>独立云判读地点</span></div>
+    <div><b>32</b><span>完整策略实际采购</span></div>
+    <div><b>31 → 25</b><span>同样交付 683 件时的误发数</span></div>
+  </div>
+</header>
+<main>
+  <section id="replay" class="panel">
+    <h2>用一份真实档案做决定</h2>
+    <p class="deck">每块覆盖 1.2 × 1.2 km。专家标出的晴空面积达到 90% 才算合格。合格交付得 1，误发扣 2，复核另扣 0.10，弃权得 0。</p>
+    <div class="controls">
+      <label>档案<select id="case"><option value="0">直接复核改变交付</option><option value="1">更新邻居后发生误发</option></select></label>
+      <label>购买对象<select id="query"><option value="none">只用免费产品</option><option value="0">旁区参考块</option><option value="3">产品 3</option><option value="4">产品 4</option><option value="5">产品 5</option><option value="6">产品 6</option><option value="7">产品 7</option><option value="8">产品 8</option></select></label>
+      <label>如何使用返回<select id="mode"><option value="direct_only">只修正所查产品</option><option value="full">允许更新其他产品</option></select></label>
+    </div>
+    <div class="mapwrap">
+      <div class="map" id="freeMap"><img width="160" height="160" data-case="0" src="assets/8228fb5252d03db0.png" alt="第一处地点的免费 Cloud Score+ 清晰度图"><img width="160" height="160" data-case="1" hidden src="assets/70855e2314418ea1.png" alt="第二处地点的免费 Cloud Score+ 清晰度图"></div>
+      <div class="legend">免费清晰度图中，浅黄较清晰，蓝色受遮挡。左上格是旁区参考，下面两行是八件待交付产品。</div>
+      <div class="map" id="expertMap" hidden><img width="160" height="160" data-case="0" src="assets/fcf9a204edc75676.png" alt="第一处地点的四类人工云标注图"><img width="160" height="160" data-case="1" hidden src="assets/cb334f8b587e45d7.png" alt="第二处地点的四类人工云标注图"></div>
+    </div>
+    <div class="slots" id="slots" aria-label="八个到期的产品"></div>
+    <div class="controls"><button id="execute">提交决定并查看返回</button><button id="settle" disabled>用完整档案结算</button></div>
+    <p id="status" class="live" aria-live="polite"></p>
+    <small>两个案例按能说明作用机制的条件选取。下方总体结果计入全部留出地点。</small>
+  </section>
+  <section>
+    <h2>完整总体告诉了我们什么</h2>
+    <p class="deck">以下均为每批八件产品的实际净效用差。方括号为按地点配对重采样的 95% 区间。</p>
+    <div class="ledger">
+      <div><h3>云判断 · 付费相对免费</h3><strong>+0.076 [+0.021, +0.132]</strong><span>两方都能利用八种已发布云检测图层，交付线在开发地点确定。</span></div>
+      <div><h3>云判断 · 相对条件信息选择</h3><strong>+0.064 [−0.005, +0.127]</strong><span>两方的价格、读数和截止时间相同。区间包含零。</span></div>
+      <div><h3>云判断 · 直接复核后更新邻居</h3><strong>−0.010 [−0.031, +0.000]</strong><span>固定同一批采购，多出一次误发。更准的邻区概率未带来更多合格交付。</span></div>
+      <div><h3>独立卫星参考 · 真实答案相对遮蔽</h3><strong>+1.327 [+0.787, +1.876]</strong><span>WorldStrat 的 113 个地点，同一份采购、同一等待时间。完整策略相对监督采购器为 +0.079 [−0.074, +0.246]。</span></div>
+    </div>
+  </section>
+
+</main>
+<footer>
+  <p>研究使用公开历史档案。费用和八槽截止时间是实验设定。阅图任务的真实人工价格须独立测量。</p>
+  <p>云图来自 Aybar 等的 CloudSEN12+ 与 Google Cloud Score+，此处取区域并重着色。卫星参考部分仅发布汇总。<a href="https://doi.org/10.1016/j.dib.2024.110852">云掩膜论文</a> · <a href="https://huggingface.co/datasets/tacofoundation/cloudsen12">数据与许可</a> · <a href="https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_CLOUD_SCORE_PLUS_V1_S2_HARMONIZED">Cloud Score+</a> · <a href="https://worldstrat.github.io/">WorldStrat</a></p>
+  <p>对应结果的 SHA-256 前缀为 cloud 01d56cb7bb5e · world c0b909084e70。</p>
+</footer>
+<script id="records" type="application/json">[{"p":[0.4981,0.4584,0.6589,0.5032,0.0361,0.6088,0.6589,0.5487,0.9142],"suggested":"5","tracks":{"direct_only_0":{"actions":["probe","release","abstain","abstain","release","release","abstain","release"],"bad":3,"bit":null,"fee":0.1,"good":1,"net":-5.1},"direct_only_3":{"actions":["probe","release","abstain","abstain","release","release","abstain","release"],"bad":3,"bit":0,"fee":0.1,"good":1,"net":-5.1},"direct_only_4":{"actions":["probe","release","abstain","abstain","release","release","abstain","release"],"bad":3,"bit":0,"fee":0.1,"good":1,"net":-5.1},"direct_only_5":{"actions":["probe","release","abstain","abstain","abstain","release","abstain","release"],"bad":2,"bit":0,"fee":0.1,"good":1,"net":-3.1},"direct_only_6":{"actions":["probe","release","abstain","abstain","release","abstain","abstain","release"],"bad":2,"bit":0,"fee":0.1,"good":1,"net":-3.1},"direct_only_7":{"actions":["probe","release","abstain","abstain","release","release","abstain","release"],"bad":3,"bit":0,"fee":0.1,"good":1,"net":-5.1},"direct_only_8":{"actions":["probe","release","abstain","abstain","release","release","abstain","release"],"bad":3,"bit":1,"fee":0.1,"good":1,"net":-5.1},"direct_only_none":{"actions":["abstain","release","abstain","abstain","release","release","abstain","release"],"bad":3,"bit":null,"fee":0.0,"good":1,"net":-5.0},"full_0":{"actions":["probe","release","abstain","abstain","release","release","abstain","release"],"bad":3,"bit":0,"fee":0.1,"good":1,"net":-5.1},"full_3":{"actions":["probe","release","abstain","abstain","release","release","abstain","release"],"bad":3,"bit":0,"fee":0.1,"good":1,"net":-5.1},"full_4":{"actions":["probe","release","abstain","abstain","release","release","abstain","release"],"bad":3,"bit":0,"fee":0.1,"good":1,"net":-5.1},"full_5":{"actions":["probe","release","abstain","abstain","abstain","release","abstain","release"],"bad":2,"bit":0,"fee":0.1,"good":1,"net":-3.1},"full_6":{"actions":["probe","release","abstain","abstain","release","abstain","abstain","release"],"bad":2,"bit":0,"fee":0.1,"good":1,"net":-3.1},"full_7":{"actions":["probe","release","abstain","abstain","release","release","abstain","release"],"bad":3,"bit":0,"fee":0.1,"good":1,"net":-5.1},"full_8":{"actions":["probe","release","abstain","abstain","release","release","abstain","release"],"bad":3,"bit":1,"fee":0.1,"good":1,"net":-5.1},"full_none":{"actions":["abstain","release","abstain","abstain","release","release","abstain","release"],"bad":3,"bit":null,"fee":0.0,"good":1,"net":-5.0}},"verdicts":[0,0,0,0,0,0,0,0,1]},{"p":[0.0621,0.0621,0.0621,0.0816,0.4254,0.0831,0.0621,0.0621,0.4254],"suggested":"4","tracks":{"direct_only_0":{"actions":["probe","abstain","abstain","abstain","abstain","abstain","abstain","abstain"],"bad":0,"bit":null,"fee":0.1,"good":0,"net":-0.1},"direct_only_3":{"actions":["probe","abstain","abstain","abstain","abstain","abstain","abstain","abstain"],"bad":0,"bit":0,"fee":0.1,"good":0,"net":-0.1},"direct_only_4":{"actions":["probe","abstain","abstain","release","abstain","abstain","abstain","abstain"],"bad":0,"bit":1,"fee":0.1,"good":1,"net":0.9},"direct_only_5":{"actions":["probe","abstain","abstain","abstain","abstain","abstain","abstain","abstain"],"bad":0,"bit":0,"fee":0.1,"good":0,"net":-0.1},"direct_only_6":{"actions":["probe","abstain","abstain","abstain","abstain","abstain","abstain","abstain"],"bad":0,"bit":0,"fee":0.1,"good":0,"net":-0.1},"direct_only_7":{"actions":["probe","abstain","abstain","abstain","abstain","abstain","abstain","abstain"],"bad":0,"bit":0,"fee":0.1,"good":0,"net":-0.1},"direct_only_8":{"actions":["probe","abstain","abstain","abstain","abstain","abstain","abstain","abstain"],"bad":0,"bit":0,"fee":0.1,"good":0,"net":-0.1},"direct_only_none":{"actions":["abstain","abstain","abstain","abstain","abstain","abstain","abstain","abstain"],"bad":0,"bit":null,"fee":0.0,"good":0,"net":0.0},"full_0":{"actions":["probe","abstain","abstain","abstain","abstain","abstain","abstain","abstain"],"bad":0,"bit":0,"fee":0.1,"good":0,"net":-0.1},"full_3":{"actions":["probe","abstain","abstain","abstain","abstain","abstain","abstain","abstain"],"bad":0,"bit":0,"fee":0.1,"good":0,"net":-0.1},"full_4":{"actions":["probe","abstain","abstain","release","abstain","abstain","abstain","release"],"bad":1,"bit":1,"fee":0.1,"good":1,"net":-1.1},"full_5":{"actions":["probe","abstain","abstain","abstain","abstain","abstain","abstain","abstain"],"bad":0,"bit":0,"fee":0.1,"good":0,"net":-0.1},"full_6":{"actions":["probe","abstain","abstain","abstain","abstain","abstain","abstain","abstain"],"bad":0,"bit":0,"fee":0.1,"good":0,"net":-0.1},"full_7":{"actions":["probe","abstain","abstain","abstain","abstain","abstain","abstain","abstain"],"bad":0,"bit":0,"fee":0.1,"good":0,"net":-0.1},"full_8":{"actions":["probe","abstain","abstain","abstain","abstain","abstain","abstain","abstain"],"bad":0,"bit":0,"fee":0.1,"good":0,"net":-0.1},"full_none":{"actions":["abstain","abstain","abstain","abstain","abstain","abstain","abstain","abstain"],"bad":0,"bit":null,"fee":0.0,"good":0,"net":0.0}},"verdicts":[0,0,0,0,1,0,0,0,0]}]</script>
+<script>
+  const cases=JSON.parse(document.getElementById("records").textContent);
+  const byId=id=>document.getElementById(id);
+  const caseSelect=byId("case"), query=byId("query"), mode=byId("mode");
+  let stage=0;
+  function update(){
+    const idx=Number(caseSelect.value), c=cases[idx], tr=c.tracks[mode.value+"_"+query.value];
+    byId("expertMap").hidden=stage<2;
+    document.querySelectorAll("img[data-case]").forEach(img=>{img.hidden=Number(img.dataset.case)!==idx;});
+    byId("execute").disabled=stage>0; byId("settle").disabled=stage!==1;
+    const slots=byId("slots"); slots.replaceChildren();
+    tr.actions.forEach((action,i)=>{
+      const el=document.createElement("div"), title=document.createElement("b"), line=document.createElement("span"), note=document.createElement("em");
+      el.className="tile"; title.textContent="产品 "+(i+1);
+      line.textContent="免费 "+(c.p[i+1]*100).toFixed(0)+"%";
+      if(stage>0){note.textContent={probe:"机会用于复核",release:"已交付",abstain:"弃权"}[action];}
+      if(stage===2 && action==="release"){const ok=c.verdicts[i+1]===1;el.classList.add(ok?"good":"bad");note.textContent=ok?"合格交付":"误发";}
+      el.append(title,line,note); slots.append(el);
+    });
+    let msg="当前显示免费输入给出的合格概率。可换档案、复核对象或更新规则。";
+    if(stage===1){
+      if(query.value==="none"){msg="使用免费产品完成交付决定，本批没有采购费用。";}
+      else if(tr.bit===null){msg="第一槽支付了 0.10。直接更新规则无法用旁区意见核验所查产品，其余决策沿用免费预测。";}
+      else{msg="第一槽支付 0.10。第三槽开始时，收到所查区域的答复："+(tr.bit?"通过晴空验收。":"未通过晴空验收。");}
+    }
+    if(stage===2){msg="完整档案结算为 "+tr.good+" 件合格交付、"+tr.bad+" 件误发，复核费用 "+tr.fee.toFixed(2)+"，本批净收益 "+tr.net.toFixed(2)+"。专家图现已打开。";}
+    byId("status").textContent=msg;
+  }
+  function resetCase(){query.value=cases[Number(caseSelect.value)].suggested;stage=0;update();}
+  caseSelect.addEventListener("change",resetCase);
+  for(const control of [query,mode]){control.addEventListener("change",()=>{stage=0;update();});}
+  byId("execute").addEventListener("click",()=>{stage=1;update();});
+  byId("settle").addEventListener("click",()=>{stage=2;update();});
+  resetCase();
+</script>
+</body>
+</html>
