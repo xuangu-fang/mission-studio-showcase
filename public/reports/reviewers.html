@@ -1,0 +1,166 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>同一份地图，两位独立评分人 · Mission Studio</title><style>
+:root{font-family:"Source Sans 3",system-ui,"Noto Sans CJK SC","PingFang SC",
+"Microsoft YaHei",sans-serif;color:#162e37;background:#f5f8f8}
+*{box-sizing:border-box}body{max-width:72rem;margin:0 auto;padding:2rem 4vw 5rem}
+h1,h2,h3{line-height:1.3}h1{font-size:clamp(2rem,5vw,3.4rem);margin:.3em 0}
+h2{margin-top:2.3rem}p,summary{line-height:1.7}a{color:#11645f}small{color:#405b63}
+strong{color:#164e4a}.lead{font-size:1.17rem;max-width:57rem}
+section,details{background:white;border:1px solid #c7d5d5;border-radius:.5rem}
+section{padding:1.1rem 1.4rem;margin:1.2rem 0}summary{cursor:pointer;padding:.7rem 1rem}
+details{margin:.4rem 0}details>p{padding:0 1rem}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:.55rem .65rem;border-bottom:1px solid #d8e2e2;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}thead th{background:#e9f1f0}caption{text-align:left}
+nav{display:flex;flex-wrap:wrap;gap:1.1rem}code{font-size:.95em}
+@media(max-width:45rem){body{padding:1rem .7rem 3rem}section{padding:.7rem}th,td{padding:.45rem}}
+</style><main><nav><a href="evidence-review.html">返回真实数据实验</a> · <a href="index.html">研究目录</a></nav><header><small>Mission Studio · 研究回放</small><h1>同一份地图，两位独立评分人</h1></header><style>#h-explorer { border-top: 3px solid #28695f; }
+#h-explorer .h-controls, #h-explorer .h-scores { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; margin: .75rem 0; }
+#h-explorer label { display: grid; gap: .3rem; font-weight: 650; }
+#h-explorer select, #h-explorer button { font: inherit; max-width: 100%; padding: .55rem .75rem; min-height: 44px; border: 1px solid #697b77; border-radius: .3rem; background: white; color: #1b2f2b; }
+#h-explorer button { cursor: pointer; }
+#h-explorer button:disabled { cursor: wait; }
+#h-explorer :focus-visible { outline: 3px solid #25665a; outline-offset: 3px; }
+#h-explorer caption { padding: .45rem 0; text-align: left; font-weight: 650; }
+#h-explorer .h-scores > div { flex: 1 1 13rem; padding: .5rem .85rem; background: #f2f6f4; border-left: 3px solid #527b72; }
+#h-explorer .h-scores h4 { margin: .3rem 0; }
+@media (max-width: 510px) {
+  #h-explorer .h-controls > * { flex: 1 1 100%; width: 100%; }
+  #h-explorer .scroll table { min-width: 0; }
+  #h-explorer .scroll th, #h-explorer .scroll td { padding: .45rem .25rem; }
+}
+</style><p>历史独立阅图记录，共 88 个地点、704 件地图产品。校准策略买了 11 单。两名评分人分别核对完全相同的交付行动。</p><p>本页使用修正后的 v1.1 像元对齐与评分。原协议为 <code>06e6607</code>，测试评分开封前登记的测量修正为 <code>c5fe526</code>。</p><p>同一地点的八件产品各覆盖 1.2 km × 1.2 km。每位评分人独立判断可核面积是否达到 50%，同时要求可核像元与地图分类一致的比例达到 80%。覆盖不足单独计数。</p><section id="h-explorer"><h2>回放一份已执行的订单</h2><p>选择冻结的策略记录。首槽可以买一位服务者对一个产品的意见，费用为 0.10 效用单位。第三槽可使用这位服务者的一位答复。八槽行动固定后再分别打开另外两人的验收。</p><div class="h-controls"><label>匿名案例 <select id="h-case"></select></label><label>冻结策略 <select id="h-policy"><option value="calibrated">校准采购</option><option value="same_orders_masked">同一订单，遮蔽答复</option><option value="free">最佳免费策略</option></select></label></div><p id="h-order"></p><p id="h-state" role="status" aria-live="polite"></p><div class="h-controls"><button id="h-next" type="button">锁定并执行前两槽</button></div><div class="scroll"><table><caption>同一份产品动作记录</caption><thead><tr><th scope="col">产品槽</th><th scope="col">Core 动作</th><th scope="col">评分人 A</th><th scope="col">评分人 B</th></tr></thead><tbody id="h-timeline"></tbody></table></div><div id="h-ledgers" role="region" aria-label="两位评分人的结算" tabindex="-1"></div><div class="h-controls"><button id="h-reset" type="button" hidden>重新选择记录</button></div></section><section><h2>整个测试池</h2><div id="h-census"></div><p>每个非空组按事前固定的地点哈希取一例。若没有订单，则展示一个免费案例。例子用于解释机制，频率以表中全池统计为准。两名阅图人可以有共同误差。</p></section><p>研究使用 Dynamic World 项目及 National Geographic Society 的独立标注，合作方包括 Google 和 World Resources Institute。验收和费用属于本研究的服务设定。<a href="https://doi.org/10.1038/s41597-022-01307-4">制图论文</a> · <a href="https://doi.org/10.1594/PANGAEA.933475">独立标注来源</a></p><script type="application/json" id="h-plans">[{"tracks":{"calibrated":{"query":7,"fee":0.1,"first":["probe","abstain"],"returnFile":"reviewer-722f5387d5375a7e-1-calibrated.json"},"free":{"query":null,"fee":0.0,"first":["abstain","release"],"returnFile":"reviewer-722f5387d5375a7e-1-free.json"},"same_orders_masked":{"query":7,"fee":0.1,"first":["probe","abstain"],"returnFile":"reviewer-722f5387d5375a7e-1-same_orders_masked.json"}},"gradeFile":"reviewer-722f5387d5375a7e-1-settlement.json"},{"tracks":{"calibrated":{"query":4,"fee":0.1,"first":["probe","abstain"],"returnFile":"reviewer-722f5387d5375a7e-2-calibrated.json"},"free":{"query":null,"fee":0.0,"first":["abstain","abstain"],"returnFile":"reviewer-722f5387d5375a7e-2-free.json"},"same_orders_masked":{"query":4,"fee":0.1,"first":["probe","abstain"],"returnFile":"reviewer-722f5387d5375a7e-2-same_orders_masked.json"}},"gradeFile":"reviewer-722f5387d5375a7e-2-settlement.json"},{"tracks":{"calibrated":{"query":7,"fee":0.1,"first":["probe","abstain"],"returnFile":"reviewer-722f5387d5375a7e-3-calibrated.json"},"free":{"query":null,"fee":0.0,"first":["abstain","abstain"],"returnFile":"reviewer-722f5387d5375a7e-3-free.json"},"same_orders_masked":{"query":7,"fee":0.1,"first":["probe","abstain"],"returnFile":"reviewer-722f5387d5375a7e-3-same_orders_masked.json"}},"gradeFile":"reviewer-722f5387d5375a7e-3-settlement.json"}]</script><script>(() => {
+  const get = id => document.getElementById(id);
+  const plans = JSON.parse(get("h-plans").textContent);
+  const chooser = get("h-case"), policy = get("h-policy"), advance = get("h-next"), reset = get("h-reset");
+  const actions = {release: "交付", abstain: "弃权", probe: "购买阅图"};
+  const verdicts = {passes: "通过", insufficient_accuracy: "精度不足", insufficient_coverage: "可核覆盖不足"};
+  const groups = {
+    graders_split: "对已购块，两位评分人对是否通过意见不同。",
+    both_oppose: "对已购块，两位评分人的验收均与服务者答复相反。",
+    both_agree: "对已购块，两位评分人的验收均与服务者答复一致。",
+    no_purchases: "全池没有校准采购，该地点按事前哈希选为免费案例。"
+  };
+  let stage = 0, pending = false, returned = null, settled = null, failure = "";
+  for (let i = 0; i < plans.length; i++) {
+    const opt = document.createElement("option");
+    opt.value = String(i);
+    opt.textContent = "案例 " + (i + 1);
+    chooser.append(opt);
+  }
+  function element(tag, text) {
+    const result = document.createElement(tag);
+    result.textContent = text;
+    return result;
+  }
+  function table(headers, rows) {
+    const wrap = document.createElement("div"); wrap.className = "scroll";
+    const result = document.createElement("table"), head = result.createTHead().insertRow();
+    for (const title of headers) {
+      const th = element("th", title); th.scope = "col"; head.append(th);
+    }
+    const body = result.createTBody();
+    for (const values of rows) {
+      const row = body.insertRow();
+      for (const value of values) row.append(element("td", value));
+    }
+    wrap.append(result); return wrap;
+  }
+  function population(census, summary) {
+    const delta = summary.primary;
+    census.append(element("p", "校准采购相对最佳免费策略的每地点平均净收益差为 "
+      + delta.delta.toFixed(3) + "，地点配对 95% 区间 [" + delta.ci95.map(x=>x.toFixed(3)).join(", ") + "]。"));
+    const policyRows = Array.from(policy.options).map(o => {
+      const p = summary.policies[o.value]; return [o.textContent, p.purchases, p.released_products, p.mean_net.toFixed(3)];
+    });
+    census.append(table(["冻结策略","订单","交付产品","每地点净效用"],policyRows));
+    census.append(element("p", "两名评分人给出 " + summary.independent_grades + " 次验收，对 "
+      + summary.grader_disagreements + " / " + summary.products + " 件产品是否通过有分歧。"));
+    const types = {graders_split:"两位评分人意见不同", both_oppose:"两位均与服务者相反", both_agree:"两位均与服务者相同"};
+    census.append(table(["已购目标与服务者意见的关系","地点 / 总订单"],Object.entries(types).map(([k,label]) =>
+      [label, summary.case_group_counts[k] + " / " + summary.purchases])));
+  }
+  function render() {
+    const t = plans[Number(chooser.value)].tracks[policy.value];
+    const paid = t.query !== null;
+    chooser.disabled = policy.disabled = stage > 0 || pending;
+    advance.disabled = pending;
+    advance.hidden = stage === 3;
+    advance.textContent = ["锁定并执行前两槽", "推进到第三槽并完成行动", "打开两名独立评分人的结算", ""][stage];
+    reset.hidden = stage === 0;
+    reset.disabled = pending;
+    get("h-order").textContent = paid ? "冻结订单核验产品 " + t.query + "，首槽计费 0.10。" : "这条记录保留首槽，费用为 0。";
+    const after = !paid ? "本记录无采购。" : returned && returned.bit === null
+      ? "第三槽按时到达。该策略遮蔽服务者意见。"
+      : "第三槽收到服务者对产品 " + t.query + " 的答复为" + (returned && returned.bit ? "通过。" : "未通过。");
+    get("h-state").textContent = failure || (pending ? "正在读取当前阶段的档案。" : [
+      "可以选择匿名案例和已冻结策略。",
+      "前两槽动作已执行。两名独立评分人的档案仍未打开。",
+      after + "八槽行动都已确定，可以打开独立验收。",
+      after + "八槽动作已经固定，以下是两人对这些动作的独立结算。"
+    ][stage]);
+    const timeline = get("h-timeline");
+    timeline.replaceChildren();
+    for (let i = 0; i < 8; i++) {
+      const row = document.createElement("tr");
+      const th = element("th", String(i + 1)); th.scope = "row"; row.append(th);
+      const action = stage >= 1 && i < 2 ? t.first[i] : stage >= 2 ? returned.remaining[i - 2] : null;
+      row.append(element("td", action ? actions[action] : "待执行"));
+      for (let g = 0; g < 2; g++) row.append(element("td", settled ? verdicts[settled.grades[g][i]] : "待开封"));
+      timeline.append(row);
+    }
+    const ledger = get("h-ledgers");
+    ledger.replaceChildren();
+    const census = get("h-census");
+    census.replaceChildren();
+    if (!settled) {
+      census.append(element("p", "打开本例的独立评分后，可查看全池收益与分歧计数。"));
+      return;
+    }
+    population(census, settled.population);
+    const scores = settled.ledgers[policy.value];
+    ledger.append(element("h3", "同一行动的两份结算"));
+    const cards = document.createElement("div"); cards.className = "h-scores";
+    for (let g = 0; g < 2; g++) {
+      const a = scores[g], card = document.createElement("div");
+      card.append(element("h4", "评分人 " + (g ? "B" : "A")));
+      card.append(element("p", "交付中通过 " + a.pass + " 件，精度不足 " + a.accuracy +
+        " 件，可核覆盖不足 " + a.coverage + " 件。"));
+      card.append(element("strong", "净效用 " + a.net.toFixed(2)));
+      cards.append(card);
+    }
+    ledger.append(cards);
+    ledger.append(element("p", "每人认可交付 +1，未认可交付 −2，未交付 0。两人分别对同一笔 "
+      + t.fee.toFixed(2) + " 计费后取均值，本地点净效用为 " + ((scores[0].net + scores[1].net) / 2).toFixed(2) + "。"));
+    ledger.append(element("p", "本例的抽取条件依据校准采购记录。" + groups[settled.kind]));
+  }
+  async function read(file) {
+    const response = await fetch(file);
+    if (!response.ok) throw new Error("unavailable");
+    return response.json();
+  }
+  advance.addEventListener("click", async () => {
+    if (pending || stage >= 3) return;
+    const item = plans[Number(chooser.value)], t = item.tracks[policy.value];
+    failure = "";
+    if (stage === 0) { stage = 1; render(); return; }
+    pending = true; render();
+    try {
+      if (stage === 1) returned = await read(t.returnFile);
+      else settled = await read(item.gradeFile);
+      stage++;
+    } catch {
+      failure = "当前阶段的档案加载失败。请通过 HTTP 打开完整演示目录，或再次点击重试。";
+    } finally {
+      pending = false; render();
+      if (stage === 3) get("h-ledgers").focus();
+    }
+  });
+  function restart() {
+    stage = 0; returned = null; settled = null; failure = ""; render();
+  }
+  reset.addEventListener("click", () => { restart(); chooser.focus(); });
+  chooser.addEventListener("change", restart);
+  policy.addEventListener("change", restart);
+  render();
+})();
+</script></main></html>
