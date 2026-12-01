@@ -39,6 +39,8 @@ jobs:
         run: python3 -B -S examples/independent-review-transfer/verify_release.py --h1-kit apps/web/dist/reports/independent-review-policy.zip --package apps/web/dist/reports/independent-review-transfer.zip
       - name: Recompute all Indonesia third-opinion intervals from anonymous block counts
         run: python3 -B -S examples/indonesia-review/verify.py --package apps/web/dist/reports/third-review-evidence.zip
+      - name: Recalculate the pre-order price decomposition
+        run: python3 -B -S examples/indonesia-review/verify_prices.py apps/web/dist/reports/third-review-prices.json
       - name: Configure GitHub Pages
         if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5

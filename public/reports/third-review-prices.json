@@ -1,0 +1,69 @@
+{
+  "action_groups": [
+    {
+      "incumbent_release": false,
+      "marginal_release": true,
+      "max_content_per_order": 0.037957335871520795,
+      "min_content_per_order": 0.0374218988794793,
+      "orders": 2,
+      "paid_releases": 2,
+      "responses": {
+        "maybe": {
+          "acceptance_mass": 0.029517992492330978,
+          "release": false,
+          "weight": 0.048981194162914826
+        },
+        "no": {
+          "acceptance_mass": 0.08534070020627177,
+          "release": false,
+          "weight": 0.16066253107998746
+        },
+        "unavailable": {
+          "acceptance_mass": 0.0021260489206246574,
+          "release": false,
+          "weight": 0.0035230045614388582
+        },
+        "yes": {
+          "acceptance_mass": 1.2759265686944965,
+          "release": true,
+          "weight": 1.7868332701956584
+        }
+      }
+    },
+    {
+      "incumbent_release": true,
+      "marginal_release": false,
+      "max_content_per_order": -0.0002655993461146362,
+      "min_content_per_order": -0.001270842958137864,
+      "orders": 20,
+      "paid_releases": 0,
+      "responses": {
+        "maybe": {
+          "acceptance_mass": 0.0185723124047007,
+          "release": true,
+          "weight": 0.03794348648298259
+        },
+        "no": {
+          "acceptance_mass": 0.7975380291986341,
+          "release": false,
+          "weight": 1.5880081808644735
+        },
+        "unavailable": {
+          "acceptance_mass": 0.0026576517052925614,
+          "release": true,
+          "weight": 0.005404605119486244
+        },
+        "yes": {
+          "acceptance_mass": 11.143281989510774,
+          "release": false,
+          "weight": 18.36864372753306
+        }
+      }
+    }
+  ],
+  "scenario_fee": 0.1,
+  "schema_version": "indonesia-free-marginal-quote/1",
+  "sites": 329,
+  "uncharged_releases": 25,
+  "uncharged_sites": 307
+}
