@@ -1,0 +1,29 @@
+{
+  "accepted_value": 1,
+  "groups": [
+    {
+      "orders": 20,
+      "release_mass": [
+        0.0014920790732991115,
+        0.0026549250818334734
+      ],
+      "release_on": [
+        "maybe",
+        "unavailable"
+      ]
+    },
+    {
+      "orders": 2,
+      "release_mass": [
+        0.893053860899546,
+        0.8937794092961125
+      ],
+      "release_on": [
+        "yes"
+      ]
+    }
+  ],
+  "original_order_count": 22,
+  "rejected_loss": 2,
+  "schema_version": "indonesia-reply-capacity/1"
+}

@@ -73,12 +73,74 @@ def summarize(doc):
     }
 
 
+def capacity_limits(doc, quote_doc, fee):
+    if (
+        doc["schema_version"] != "indonesia-reply-capacity/1"
+        or not math.isfinite(fee)
+        or fee < 0
+    ):
+        raise ValueError(
+            "expected valid fixed-action capacity and a nonnegative unit price"
+        )
+    gain, loss = doc["accepted_value"], doc["rejected_loss"]
+    if (gain, loss) != (1, 2):
+        raise ValueError("unrecognized Indonesian reward scale")
+    patterns = {
+        tuple(sorted(k for k, r in group["responses"].items() if r["release"])): group[
+            "orders"
+        ]
+        for group in quote_doc["action_groups"]
+    }
+    seen = set()
+    results = []
+    for group in doc["groups"]:
+        pattern = tuple(group["release_on"])
+        count = group["orders"]
+        if pattern in seen or patterns.get(pattern) != count:
+            raise ValueError(
+                "anonymous action patterns differ from the separately exported price record"
+            )
+        seen.add(pattern)
+        low, high = group["release_mass"]
+        if not 0 <= low <= high <= 1:
+            raise ValueError("invalid reply mass bounds")
+
+        def maximum(h):
+            return min(gain * h, loss * (1 - h))
+
+        minimum = min(maximum(low), maximum(high))
+        maximum_in_group = maximum(min(max(loss / (gain + loss), low), high))
+        results.append(
+            {
+                "orders": count,
+                "release_on": list(pattern),
+                "per_order_gross_upper_range": [minimum, maximum_in_group],
+                "all_strictly_excluded": maximum_in_group <= fee + 1e-12,
+                "all_have_headroom": minimum > fee + 1e-12,
+            }
+        )
+    if (
+        seen != set(patterns)
+        or sum(g["orders"] for g in results) != doc["original_order_count"]
+    ):
+        raise ValueError("incomplete action patterns")
+    return results
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("ledger", type=Path)
-    args = p.parse_args()
-    print(
-        json.dumps(
-            summarize(json.loads(args.ledger.read_bytes())), indent=2, sort_keys=True
-        )
+    p.add_argument(
+        "--capacity",
+        type=Path,
+        help="anonymous extrema of the pre-order release-branch probability by action pattern",
     )
+    p.add_argument("--fee", type=float, default=0.1)
+    args = p.parse_args()
+    quotes = json.loads(args.ledger.read_bytes())
+    result = summarize(quotes)
+    if args.capacity:
+        result["capacity_at_fee"] = capacity_limits(
+            json.loads(args.capacity.read_bytes()), quotes, args.fee
+        )
+    print(json.dumps(result, indent=2, sort_keys=True))
