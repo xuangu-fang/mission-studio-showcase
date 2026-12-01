@@ -21,6 +21,17 @@ KIT = Path(
 
 
 class PartialAuditTest(unittest.TestCase):
+    def test_report_keeps_an_unbiased_estimate_outside_the_realized_sharp_range(self):
+        rows = [
+            {"stratum": "silent", "lo": -2.0, "hi": 1.0, "mid": -0.5, "net": 1.0},
+            {"stratum": "silent", "lo": 0.0, "hi": 0.0, "mid": 0.0, "net": None},
+            {"stratum": "silent", "lo": 0.0, "hi": 0.0, "mid": 0.0, "net": None},
+        ]
+        report = audit.strata(rows)
+        self.assertEqual(report["sharp_completion_interval"], [1 / 3, 1 / 3])
+        self.assertAlmostEqual(report["design_mean"], 4 / 3)
+        self.assertTrue(report["design_mean_outside_completion"])
+
     def test_exact_design_point_variance_and_permitted_bounds(self):
         true = [0.9, -0.5, 1.5, -2.0, 0.1]
         bounds = [(-2.1, 0.9), (-2.0, 1.0), (-1.5, 1.5), (-2.0, 1.0), (0.1, 0.1)]

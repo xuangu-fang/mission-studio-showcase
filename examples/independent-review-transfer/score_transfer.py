@@ -72,6 +72,9 @@ def strata(rows):
         if point is not None and se is not None
         else None,
         "sharp_completion_interval": bounds,
+        "design_mean_outside_completion": None
+        if point is None
+        else (point < bounds[0] - 1e-12 or point > bounds[1] + 1e-12),
         "exact_if_identified": bounds[0] if not unknown else None,
         "sites": pop,
         "D_sites": pop - n0,

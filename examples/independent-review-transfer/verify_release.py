@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
@@ -65,6 +66,42 @@ def verify(h1, kit, examples):
                 )
             if name in SOURCES or name == "transfer-free.json":
                 (work / name).write_bytes(value)
+        timing = json.loads(z.read("transfer-timing.json"))
+        expected_times = {
+            "frozen_utc",
+            "executed_utc",
+            "executed_before_first_external_grader_request",
+            "first_original_provider_request_utc",
+            "first_original_external_grader_request_utc",
+            "committed_before_first_provider_request",
+            "committed_before_first_external_grader_request",
+        }
+        check(set(timing) == expected_times, "missing original chronology")
+        frozen = datetime.fromisoformat(timing["frozen_utc"])
+        for role in ("provider", "external_grader"):
+            first = datetime.fromisoformat(
+                timing["first_original_" + role + "_request_utc"]
+            )
+            flag = timing["committed_before_first_" + role + "_request"]
+            check(
+                frozen.tzinfo is not None
+                and first.tzinfo is not None
+                and type(flag) is bool
+                and flag == (frozen < first),
+                "incorrect chronology claim",
+            )
+        executed = datetime.fromisoformat(timing["executed_utc"])
+        external = datetime.fromisoformat(
+            timing["first_original_external_grader_request_utc"]
+        )
+        check(
+            executed.tzinfo is not None
+            and frozen <= executed
+            and type(timing["executed_before_first_external_grader_request"]) is bool
+            and timing["executed_before_first_external_grader_request"]
+            == (executed < external),
+            "incorrect execution or grading chronology",
+        )
         env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
         env["H1_POLICY_KIT"] = str(h1)
 

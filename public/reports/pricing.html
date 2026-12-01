@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>复核何时回本 · Mission Studio</title>
+<style>
+:root{color-scheme:light;--ink:#182f2e;--muted:#526563;--green:#236448;--line:#bfd0ca;--surface:#f5f7f3;--paper:#fff;--clay:#94583d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--ink);font-family:Inter,"Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.6}
+main{max-width:1060px;margin:auto;padding:28px clamp(18px,4vw,46px) 60px}
+nav{display:flex;gap:20px;font-size:.88rem}
+a{color:#216147;text-underline-offset:4px}
+h1,h2,p{margin:0}h1{font-family:Georgia,"Noto Serif CJK SC",serif;font-size:clamp(2rem,5vw,3.25rem);letter-spacing:-.04em;margin:20px 0 8px;line-height:1.24}
+h2{font-size:1.05rem;margin-bottom:6px}
+.intro{max-width:48rem;color:var(--muted)}
+.selectors{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:22px 0}
+label{display:block;font-weight:650}select,button,input{font:inherit;color:var(--ink)}
+select{display:block;max-width:100%;margin-top:5px;padding:7px 30px 7px 9px;background:white;border:1px solid #8da69c;border-radius:4px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.26fr);gap:clamp(14px,4vw,42px);margin:22px 0}
+.controls{margin-top:15px}.slider{display:grid;grid-template-columns:1fr 70px;align-items:center;gap:0 9px;margin-top:12px}
+.slider label{grid-column:1/-1;font-size:.92rem}.slider input[type=number]{min-width:0;text-align:center;width:100%;border:1px solid var(--line);border-radius:3px;padding:3px}
+input[type=range]{width:100%;accent-color:var(--green)}
+button{border:1px solid var(--green);border-radius:4px;padding:6px 11px;background:transparent;cursor:pointer;margin-top:14px}
+:focus-visible{outline:3px solid #236f82;outline-offset:3px}
+.figure{margin:0;padding:14px;background:var(--paper);border:1px solid var(--line);border-radius:5px}
+canvas{display:block;width:100%;height:220px;touch-action:manipulation;cursor:crosshair}
+figcaption,.fine{font-size:.83rem;color:var(--muted)}
+.result{border-left:4px solid var(--green);padding:7px 14px;margin:12px 0 14px;background:#eaf2ed}
+#point{font-size:clamp(1.65rem,4vw,2.35rem);font-weight:730;font-variant-numeric:tabular-nums;line-height:1.2}
+#verdict{font-weight:650}.note{color:var(--muted);margin:8px 0}
+.ledger{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:12px 0 18px;line-height:1.5}
+.ledger th,.ledger td{padding:8px 5px;border-bottom:1px solid var(--line);text-align:right}.ledger th:first-child,.ledger td:first-child{text-align:left}
+.ledger th{color:var(--muted);font-size:.83rem}.ledger td{font-weight:650}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;color:var(--green);font-weight:650}
+.formula{font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+@media(max-width:680px){.wrap{grid-template-columns:1fr}.selectors{gap:10px}.selectors label,select{width:100%}canvas{height:202px}.figure{padding:10px}.ledger th,.ledger td{padding:6px 3px}}
+@media print{body{background:white}nav,button{display:none}.wrap{gap:14px}}
+</style></head><body><main>
+<nav><a href="index.html">研究目录</a><a href="evidence-review.html">真实数据实验</a></nav>
+<h1>复核何时回本？</h1>
+<p class="intro">给一次合格交付计 1 分。改变误发损失和复核单价，查看同一批已执行的购单与交付在哪些价格下胜过对照。</p>
+<div class="selectors"><label>研究数据<select id="cohort"></select></label><label>比较对象<select id="contrast"><option value="free">最强免费生产策略</option><option value="masked">同笔订单，遮蔽读数</option><option value="paid">开发阶段选出的采购对手</option></select></label></div>
+<p class="note" id="description"></p>
+<div class="wrap"><section><h2>每地点净效用差</h2>
+<div class="result" aria-live="polite" aria-atomic="true"><div id="point"></div><div id="verdict"></div></div>
+<div class="controls">
+<div class="slider"><label for="loss">一次误发的损失</label><input id="loss" type="range" min="0" max="6" step="0.01" value="2"><input id="loss-number" type="number" min="0" max="6" step="0.01" value="2" aria-label="误发损失数值"></div>
+<div class="slider"><label for="fee">每笔复核的价格</label><input id="fee" type="range" min="0" max="2" step="0.005" value="0.1"><input id="fee-number" type="number" min="0" max="2" step="0.005" value="0.1" aria-label="复核单价数值"></div>
+<button type="button" id="reset">恢复登记价格</button></div></section>
+<figure class="figure"><h2>这一批地点的盈亏边界</h2><canvas id="plot" role="img" aria-label="横轴为误发损失，纵轴为复核单价。图中圆点代表所选价格，文字和表格给出同一结果。"></canvas>
+<figcaption><span id="legend"></span>点击图面可选价格，也可用键盘操作滑块。</figcaption></figure></div>
+<h2>实际发生的配对差</h2>
+<table class="ledger"><thead><tr><th>地点</th><th>合格交付差</th><th>误发件数差</th><th>购单数差</th></tr></thead><tbody><tr><td id="n"></td><td id="good"></td><td id="bad"></td><td id="orders"></td></tr></tbody></table>
+<p id="breakeven"></p><p class="note" id="uncertainty"></p>
+<details><summary>计算公式与来源</summary>
+<p class="formula" id="formula"></p><p class="fine">计数取自完整留出地点的配对政策差。误发损失、价格与采购决策分属不同问题。此处保留历史实际行动，允许给它们重新定价。原场景区间以地点成对重采样，全域同时带另外覆盖同一研究中的三组比较、损失 0–5 与单价 0–0.5。</p>
+<p><a href="paired-utility.html">WorldStrat 与 CloudSEN12+ 的逐地点账目</a> · <a href="reviewers.html">独立阅图回放</a></p>
+<button type="button" id="download">下载本页汇总 JSON</button></details>
+<noscript><p>打开 JavaScript 后可以使用价格计算器。</p></noscript>
+<script id="data" type="application/json">{"schema":"public-fixed-delivery-prices/1","source_sha256":"06aaaf091a74a86a8ebc9b9e5fba3152e9720d649f079b45a10192a610ecffdb","cohorts":{"world":{"label":"WorldStrat · 影像结构","measure":"SPOT 独立成像，合格由同景的结构保真度衡量。","competitor":"按开发集选定的监督门控","mask":"每个地点都买一次，高分辨率读数可见或遮蔽。","sites":113,"uniform_band_radius":0.9692477876106164,"contrasts":{"free":{"accepted":237.0,"errors":43.0,"orders":85.0,"reference_interval":[0.7229646017699116,1.7973893805309729]},"masked":{"accepted":250.0,"errors":50.0,"orders":0.0,"reference_interval":[0.7873893805309735,1.8763274336283173]},"paid":{"accepted":16.0,"errors":4.0,"orders":-9.0,"reference_interval":[-0.07435840707964601,0.24603982300884947]}}},"cloud":{"label":"CloudSEN12+ · 云复核","measure":"专家档案直接判定部分产品是否晴空。","competitor":"条件互信息选址","mask":"完全相同的 32 笔买单，比较使用或遮蔽读数。","sites":196,"uniform_band_radius":0.1633928571428553,"contrasts":{"free":{"accepted":6.0,"errors":-6.0,"orders":32.0,"reference_interval":[0.02141581632653061,0.13214285714285715]},"masked":{"accepted":7.0,"errors":-6.0,"orders":0.0,"reference_interval":[0.04081632653061224,0.15306122448979592]},"paid":{"accepted":10.0,"errors":0.0,"orders":-25.0,"reference_interval":[-0.004591836734693887,0.1265433673469387]}}},"reviewers":{"label":"Dynamic World I · 双人验收","measure":"一名专家提供意见，另两名专家分别验收。半件表示两人意见不同。","competitor":"按开发集选定的监督门控","mask":"原政策实际买单不变，比较使用或遮蔽提供者的意见。","sites":88,"uniform_band_radius":0.3806818181818182,"contrasts":{"free":{"accepted":-21.0,"errors":-10.0,"orders":11.0,"reference_interval":[-0.21366477272727274,0.14204545454545456]},"masked":{"accepted":6.0,"errors":2.0,"orders":0.0,"reference_interval":[-0.05113636363636364,0.09090909090909091]},"paid":{"accepted":4.5,"errors":1.5,"orders":2.0,"reference_interval":[-0.04090909090909091,0.06931818181818182]}}},"reviewer_transfer":{"label":"Dynamic World II · 新地区","measure":"同一套模型迁移到新地点，两名独立评分人验收。","competitor":"沿用第一批训练的监督门控","mask":"原政策实际买单不变，比较使用或遮蔽提供者的意见。","sites":135,"uniform_band_radius":0.3407407407407408,"contrasts":{"free":{"accepted":-42.5,"errors":-13.5,"orders":33.0,"reference_interval":[-0.331111111111111,0.03409259259259232]},"masked":{"accepted":20.5,"errors":5.5,"orders":0.0,"reference_interval":[-0.011111111111111112,0.14814814814814814]},"paid":{"accepted":11.5,"errors":2.5,"orders":11.0,"reference_interval":[-0.027407407407407408,0.10296296296296296]}}}}}</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const data = JSON.parse(byId("data").textContent);
+const names = {loss: "误发损失", fee: "复核单价"};
+const setText = (id, text) => { byId(id).textContent = text; };
+function fmt(x, digits=4) {
+  if (Math.abs(x) < 0.5*10**(-digits)) return "0";
+  return (x < 0 ? "−" : "") + Number(Math.abs(x).toFixed(digits)).toString();
+}
+const signed = (x, digits=4) => (x > 0 && Math.abs(x) >= 0.5*10**(-digits) ? "+" : "") + fmt(x, digits);
+function current() {
+  const d = data.cohorts[byId("cohort").value];
+  return {d, arm: byId("contrast").value, a: d.contrasts[byId("contrast").value], r: Number(byId("loss").value), c: Number(byId("fee").value)};
+}
+function value(a, r, c) { return a.accepted - r*a.errors - c*a.orders; }
+function crossing(intercept, slope, name) {
+  if (slope === 0) return name + "不影响该批排名";
+  const at = -intercept/slope;
+  if (at < 0) return "在所有非负" + name + "下均" + (intercept > 0 ? "占优" : "落后");
+  return name + (slope > 0 ? "高于 " : "低于 ") + fmt(at) + " 时占优";
+}
+function render() {
+  const {d, arm, a, r, c} = current(), net = value(a, r, c) / d.sites;
+  setText("description", d.measure + " " + (arm === "paid" ? "对手为" + d.competitor + "。" : arm === "masked" ? d.mask : "对照采用这批数据对应的免费生产策略。"));
+  setText("point", signed(net, 5)); setText("verdict", Math.abs(net) < 1e-9 ? "两种策略收支相同" : net > 0 ? "复核策略的净效用较高" : "比较对象的净效用较高");
+  setText("n", d.sites); setText("good", signed(a.accepted, 1)); setText("bad", signed(a.errors, 1)); setText("orders", signed(a.orders, 0));
+  setText("breakeven", "固定当前误发损失，" + crossing(a.accepted-r*a.errors, -a.orders, "复核单价") + "。固定当前单价，" + crossing(a.accepted-c*a.orders, -a.errors, "误发损失") + "。");
+  let interval = "";
+  if (Math.abs(r-2)<1e-9 && Math.abs(c-.1)<1e-9) interval = "原场景地点配对 95% 区间 [" + a.reference_interval.map(x=>fmt(x,4)).join(", ") + "]。";
+  interval += r <= 5 && c <= .5 ? "当前价位的全域同时 95% 带 [" + fmt(net-d.uniform_band_radius) + ", " + fmt(net+d.uniform_band_radius) + "]。" : "当前价位超出预登记同时带的价格范围。";
+  setText("uncertainty", interval);
+  setText("formula", "每地点净差 = ("+fmt(a.accepted)+" − "+fmt(r)+" × ("+fmt(a.errors)+") − "+fmt(c)+" × ("+fmt(a.orders)+")) / "+d.sites+" = "+fmt(net,5));
+  draw(a,r,c);
+}
+function draw(a,r,c) {
+  const el=byId("plot"), box=el.getBoundingClientRect(), scale=Math.min(2,devicePixelRatio||1), w=Math.round(box.width), h=Math.round(box.height);
+  if (!w || !h) return;
+  el.width=Math.round(w*scale); el.height=Math.round(h*scale);
+  const ctx=el.getContext("2d"); ctx.scale(scale,scale);
+  const left=38, top=12, right=w-12, bottom=h-33;
+  const x=v=>left+v*(right-left)/6, y=v=>bottom-v*(bottom-top)/2;
+  const tiedEverywhere=a.accepted===0 && a.errors===0 && a.orders===0;
+  setText("legend", tiedEverywhere ? "灰色表示两种策略在整张图的价位上都收支相同。" : "绿色为正，浅褐色为负，直线为收支相等。");
+  ctx.fillStyle=tiedEverywhere ? "#e3e6e4" : "#f0ddd2"; ctx.fillRect(left,top,right-left,bottom-top);
+  let points=[[0,0],[6,0],[6,2],[0,2]], positive=[];
+  for(let i=0;i<points.length;i++){
+    const p=points[i], q=points[(i+1)%points.length], vp=value(a,...p), vq=value(a,...q);
+    if(vp>=0) positive.push(p);
+    if((vp<0 && vq>0)||(vp>0 && vq<0)) { const t=vp/(vp-vq); positive.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])]); }
+  }
+  if(positive.length && !tiedEverywhere){
+    ctx.beginPath(); positive.forEach((p,i)=>i ? ctx.lineTo(x(p[0]),y(p[1])) : ctx.moveTo(x(p[0]),y(p[1]))); ctx.closePath();
+    ctx.fillStyle="#d6e9dd"; ctx.fill();
+    const cuts=positive.filter(p=>Math.abs(value(a,...p))<1e-7);
+    if(cuts.length>=2 && (a.errors!==0 || a.orders!==0)){ctx.beginPath();ctx.moveTo(x(cuts[0][0]),y(cuts[0][1]));ctx.lineTo(x(cuts[cuts.length-1][0]),y(cuts[cuts.length-1][1]));ctx.strokeStyle="#294a3f";ctx.lineWidth=1.8;ctx.stroke();}
+  }
+  ctx.strokeStyle="#84958f"; ctx.lineWidth=1; ctx.strokeRect(left,top,right-left,bottom-top);
+  ctx.fillStyle="#465854"; ctx.font="11px system-ui, sans-serif";
+  ctx.textAlign="center"; for(let i=0;i<=6;i++) ctx.fillText(i,x(i),bottom+14);
+  ctx.textAlign="right"; for(let j=0;j<=4;j++) ctx.fillText(fmt(j*.5,1),left-5,y(j*.5)+3);
+  ctx.textAlign="center"; ctx.fillText("误发损失",(left+right)/2,h-2);
+  ctx.save();ctx.translate(10,(top+bottom)/2);ctx.rotate(-Math.PI/2);ctx.fillText("单价",0,0);ctx.restore();
+  ctx.beginPath();ctx.arc(x(r),y(c),4.4,0,2*Math.PI);ctx.fillStyle="#19382c";ctx.fill();ctx.lineWidth=1.4;ctx.strokeStyle="white";ctx.stroke();
+}
+function setControl(id, val) {
+  const slider=byId(id);
+  if (!Number.isFinite(val)) return;
+  const step=Number(slider.step);
+  const bounded=Math.max(Number(slider.min), Math.min(Number(slider.max), val));
+  slider.value=String(Number((Math.round(bounded/step)*step).toFixed(5)));
+  byId(id+"-number").value=slider.value;
+}
+for (const [k,d] of Object.entries(data.cohorts)) byId("cohort").add(new Option(d.label,k));
+byId("cohort").value="cloud";
+for(const id of ["cohort","contrast"]) byId(id).addEventListener("change",render);
+for(const id of Object.keys(names)){
+  byId(id).addEventListener("input",()=>{setControl(id,byId(id).valueAsNumber);render();});
+  byId(id+"-number").addEventListener("change",()=>{setControl(id,byId(id+"-number").valueAsNumber);byId(id+"-number").value=byId(id).value;render();});
+}
+byId("reset").addEventListener("click",()=>{setControl("loss",2);setControl("fee",.1);render();});
+byId("plot").addEventListener("click",e=>{
+  const b=byId("plot").getBoundingClientRect();
+  setControl("loss",6*(e.clientX-b.left-38)/(b.width-50));
+  setControl("fee",2*(b.height-33-(e.clientY-b.top))/(b.height-45));render();
+});
+byId("download").addEventListener("click",()=>{
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+"\n"],{type:"application/json"}));
+  const link=document.createElement("a");link.href=url;link.download="fixed-delivery-prices.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+new ResizeObserver(render).observe(byId("plot"));render();
+</script></main></body></html>

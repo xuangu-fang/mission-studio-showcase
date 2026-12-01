@@ -35,6 +35,8 @@ jobs:
       - run: pnpm build
       - name: Reproduce the public H1 submission without holdout answers during planning
         run: python3 -B -S examples/independent-review/verify_package.py --package apps/web/dist/reports/independent-review-policy.zip
+      - name: Reproduce the frozen transfer starter against its original partial audit
+        run: python3 -B -S examples/independent-review-transfer/verify_release.py --h1-kit apps/web/dist/reports/independent-review-policy.zip --package apps/web/dist/reports/independent-review-transfer.zip
       - name: Configure GitHub Pages
         if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
@@ -46,6 +48,9 @@ jobs:
           test -s apps/web/dist/reports/paired-utility-evidence.zip
           test -s apps/web/dist/reports/reviewers.html
           grep -q 'href="independent-review-policy.zip"' apps/web/dist/reports/evidence-review.html
+          test -s apps/web/dist/reports/pricing.html
+          grep -q 'href="pricing.html"' apps/web/dist/reports/evidence-review.html
+          grep -q 'href="independent-review-transfer.zip"' apps/web/dist/reports/evidence-review.html
           test -f apps/web/dist/fixtures/adaptive-hsi/v0.1.0/manifest.json
           test -f apps/web/dist/fixtures/wildfire-response/v0.1.0/manifest.json
           test -f apps/web/dist/fixtures/maritime-sar/v0.1.0/manifest.json
