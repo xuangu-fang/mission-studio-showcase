@@ -4,9 +4,7 @@ Mission Studio Showcase 是 Mission Intelligence 系统面向公众的浏览器�
 
 在线演示：[xuangu-fang.github.io/mission-studio-showcase](https://xuangu-fang.github.io/mission-studio-showcase/)
 
-在真实遥感档案上选择要购买的复核，查看同一地点最终交付的合格产品与误发数。[一次复核值多少](https://xuangu-fang.github.io/mission-studio-showcase/reports/evidence-review.html)
-
-在印尼 329 个地块的第三人评测里，可以改动实际采购费用，并给原 22 笔订单依次输入「是」「否」和「犹豫」，查看原处理规则交付什么。匿名报价、分组概率和独立结算器随页面一起发布。[打开原订单的条件决策](https://xuangu-fang.github.io/mission-studio-showcase/reports/third-review.html#capacity-panel)
+从 GOES-18 的两条原生红外通道观察洛杉矶夜间火灾。选同一地方时，切换 3.9 µm、11.2 µm 与温差，再点同一个像元读取两晚的观测和质量码。六幅扫描均取自 NOAA 档案。[夜间火点回放](https://xuangu-fang.github.io/mission-studio-showcase/reports/abi-night-fire/) · [原始对象、测量范围与复算](examples/abi-night-fire/README.md) · [其他研究档案](https://xuangu-fang.github.io/mission-studio-showcase/reports/)
 
 仓库目前已进入 **Showcase Gate A 的多场景可运行纵切**：浏览器可以完全离线地验证并回放三组 fixed/adaptive public trace，所有任务视图都由各自同一条有序事件流驱动。
 
