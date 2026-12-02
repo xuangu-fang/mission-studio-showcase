@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>观测时钟 · Mission Studio</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg:#f4f3ee;
+  --card:#fffefa;
+  --ink:#182a32;
+  --muted:#4e6268;
+  --line:#c9d1cc;
+  --accent:#135d61;
+  --pale:#e4f0eb;
+  --brown:#844721;
+  --sand:#f6e8d3;
+  --red:#8c322d;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--bg);
+  font-family:
+    "PingFang SC",
+    "Microsoft YaHei",
+    system-ui,
+    sans-serif;
+  line-height: 1.6;
+}
+main,
+header,
+footer {
+  width: min(1050px, calc(100% - 42px));
+  margin: auto;
+}
+header {
+  padding: 32px 0 18px;
+  border-bottom: 1px solid var(--line);
+}
+h1,
+h2,
+h3,
+p {
+  margin: .25em 0 .6em;
+}
+h1 {
+  font-size: clamp(2.2rem, 6vw, 4rem);
+  line-height: 1.12;
+  font-weight: 720;
+  letter-spacing: -.05em;
+}
+h2 {
+  font-size: clamp(1.55rem, 3.2vw, 2rem);
+  line-height: 1.26;
+}
+h3 {
+  font-size: 1.05rem;
+}
+pre {
+  background: var(--pale);
+  padding: 12px;
+  overflow: auto;
+  font-size: .86rem;
+}
+header p {
+  max-width: 70ch;
+}
+header nav,
+footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+a {
+  color: var(--accent);
+  text-underline-offset: .22em;
+  font-weight: 600;
+}
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #145f92;
+  outline-offset: 3px;
+}
+section {
+  margin: 36px 0;
+  scroll-margin-top: 18px;
+}
+.warn {
+  background: var(--sand);
+  border-left: 4px solid var(--brown);
+  padding: 9px 14px;
+  margin: 14px 0;
+}
+.buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 12px 0;
+}
+button,
+select {
+  font: inherit;
+  background: var(--card);
+  border: 1px solid #879e9c;
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 7px 12px;
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 42px;
+}
+button[aria-pressed=true] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+button:disabled {
+  opacity: .52;
+  cursor: default;
+}
+button:hover:enabled,
+select:hover {
+  border-color: var(--accent);
+}
+button[aria-pressed=true]:hover {
+  color: white;
+}
+button[aria-pressed=true] small {
+  color: inherit;
+}
+button small {
+  display: block;
+  font-size: .69rem;
+  font-weight: 400;
+}
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: clamp(12px, 2.5vw, 24px);
+  margin: 12px 0;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.stats > div {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--card);
+}
+.stats b {
+  font-variant-numeric: tabular-nums;
+  display: block;
+  font-size: 1.28rem;
+}
+.stats span,
+.muted,
+small {
+  color: var(--muted);
+}
+small {
+  font-size: .86rem;
+}
+label {
+  font-weight: 650;
+  margin-right: 5px;
+}
+.controls {
+  display: flex;
+  gap: 8px 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+input[type=range] {
+  accent-color: var(--accent);
+  max-width: 100%;
+}
+.timeRows {
+  display: grid;
+  grid-template-columns: minmax(140px, .7fr) 1fr;
+  font-size: .95rem;
+  gap: 0;
+  margin: 10px 0;
+}
+.timeRows dt,
+.timeRows dd {
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 5px 2px;
+}
+.timeRows dd {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.timeRows dt {
+  color: var(--muted);
+}
+.ok {
+  color: var(--accent);
+}
+.late {
+  color: var(--brown);
+}
+.bad {
+  color: var(--red);
+}
+.pill {
+  font-size: .85rem;
+  font-weight: 650;
+  background: var(--pale);
+  color: var(--accent);
+  padding: 3px 9px;
+  border-radius: 4px;
+}
+.pill.late {
+  color: var(--brown);
+  background: var(--sand);
+}
+.tableWrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  font-size: .94rem;
+}
+th,
+td {
+  padding: 6px 5px;
+  border-bottom: 1px solid var(--line);
+}
+thead th {
+  font-weight: 650;
+  color: var(--muted);
+}
+td:nth-child(n+2) {
+  text-align: right;
+}
+th:nth-child(n+2) {
+  text-align: right;
+}
+details {
+  margin: 12px 0;
+}
+summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 650;
+  line-height: 2;
+}
+.reservations {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 5px;
+  margin: 12px 0;
+}
+.reservations button {
+  min-height: 38px;
+  padding: 3px 1px;
+  font-size: .83rem;
+  font-variant-numeric: tabular-nums;
+}
+.reservations .lag {
+  background: var(--sand);
+  border-color: #a87758;
+}
+.reservations .gap {
+  color: var(--red);
+  border-style: dashed;
+}
+.reservations .future {
+  color: var(--muted);
+  border-style: dotted;
+}
+.reservations button[aria-pressed=true] {
+  background: var(--accent);
+  color: white;
+}
+footer {
+  padding: 20px 0 42px;
+  border-top: 1px solid var(--line);
+}
+[hidden] {
+  display: none !important;
+}
+.source {
+  margin-top: 13px;
+}
+.only-text {
+  font-weight: 600;
+}
+.lead {
+  font-size: 1.05rem;
+}
+@media (max-width: 580px) {
+  main,
+  header,
+  footer {
+    width: calc(100% - 24px);
+  }
+  header {
+    padding-top: 20px;
+  }
+  section {
+    margin: 26px 0;
+  }
+  .timeRows {
+    grid-template-columns: 1fr 1.55fr;
+    font-size: .88rem;
+  }
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stats > div {
+    padding: 6px 8px;
+  }
+  .stats b {
+    font-size: 1.03rem;
+  }
+  .panel {
+    border-radius: 9px;
+  }
+  .buttons {
+    gap: 5px;
+  }
+  .buttons button {
+    padding: 5px 9px;
+  }
+  .timeRows dt,
+  .timeRows dd {
+    padding: 6px 1px;
+  }
+  th,
+  td {
+    padding: 5px 2px;
+  }
+  table {
+    font-size: .86rem;
+  }
+  .reservations {
+    grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+  }
+}
+</style></head>
+<body><header>
+<nav aria-label="研究导航">
+<a href="index.html">研究页面</a>
+<a href="evidence-review.html">一次复核值多少</a>
+</nav>
+<h1>观测时钟</h1>
+<p class="lead">决定交不交付时，下一幅云图已经开始扫描了吗？档案预约等待了多久，真正传输又用了多久？逐槽和逐单核对两次实测。</p>
+<nav aria-label="本页导航">
+<a href="#goes">未来云图</a>
+<a href="#archive">档案预约</a>
+<a href="#methods">数据与下载</a>
+</nav>
+<p id="preview" class="warn" hidden>本地进行中预览。尚未结算的预约保留在原位，完整比较需等待全部预约结束。</p>
+</header>
+<main>
+<section id="goes">
+<h2>五次未来云图预约</h2>
+<p>每窗用过去三幅 GOES-West 评估是否调用已发布的 GOES-East，并预先写下未来八次放行。随后用实际 West 扫描中心云掩膜验收。时间均为 2026-12-01 UTC。</p>
+<div class="stats" id="goesStats">
+</div>
+<p id="pooled"></p>
+<div class="tableWrap">
+<table><caption>按需调用 East 相对每个预定对手，已结算窗口合计</caption>
+<thead><tr><th>对手</th><th>新增放行</th><th>撤回放行</th><th>购单差</th><th>净效用差</th></tr></thead>
+<tbody id="goesRivals"></tbody></table></div>
+<p id="strongFree"></p>
+<button type="button" id="findChange" hidden>查看与基础集合不同的下一槽</button>
+<details>
+<summary>解读完整窗口的效用差</summary>
+<p id="interpretation">
+</p>
+<p>为执行预登记的始终购买对照，每个完整窗口都会读取一份 East。各政策各自按所选购单计模拟费。NOAA 源文件免费开放。</p>
+<p id="goesBytes"></p>
+</details>
+<div class="buttons" id="windows" role="group" aria-label="选择云图预约">
+</div>
+<div class="panel">
+<h3 id="windowTitle" aria-live="polite">
+</h3>
+<p id="windowSummary">
+</p>
+<div id="windowBody">
+<div class="controls">
+<label for="slot">第 <output id="slotN" for="slot">1</output> 槽</label>
+<input id="slot" type="range" min="1" max="8" step="1" value="1">
+<button type="button" id="play">播放八槽</button>
+</div>
+<p>
+<span class="pill" id="seen">
+</span>
+</p>
+<dl class="timeRows" id="clock">
+</dl>
+<p id="leadText">
+</p>
+<h3>本槽交付与验收</h3>
+<div class="tableWrap">
+<table>
+<thead>
+<tr>
+<th>冻结政策</th>
+<th>放行</th>
+<th>合格</th>
+<th>误发</th>
+<th>未知</th>
+</tr>
+</thead>
+<tbody id="slotActions">
+</tbody>
+</table>
+</div>
+<p id="slotTruth" class="muted">
+</p>
+<details>
+<summary>查看各匿名地点的八槽合计</summary>
+<div class="controls">
+<label for="sitePolicy">放行政策</label>
+<select id="sitePolicy">
+<option value="shared_if_worth">按需调用 East</option>
+<option value="west_ensemble">免费 West 集合</option>
+<option value="free_dense_flow">免费 West 稠密光流</option>
+<option value="west_persistence">免费 West 持续性</option>
+</select>
+</div>
+<div class="tableWrap">
+<table>
+<thead>
+<tr>
+<th>地点</th>
+<th>可验合格</th>
+<th>放行</th>
+<th>误发</th>
+<th>放行中未知</th>
+</tr>
+</thead>
+<tbody id="sites">
+</tbody>
+</table>
+</div>
+</details>
+</div>
+</div>
+<p class="muted">本机时间取文件与收据已持久写入的时间。GitHub Actions 的 push 工作流创建时刻精确到秒，这里加 1 秒作保守上界。只有扫描严格晚于上界才有这项独立时序证据。前两个窗口未登记外部见证。同一窗口的地点与各槽共享天气场。</p>
+</section>
+<section id="archive">
+<h2>113 次档案预约</h2>
+<p>同一主机向 WorldStrat 公共影像档案预约分段读取，每隔 315 秒安排一处。点击序号，比较从发请求或从原预约开始，到校验完成相差多少。每项购买策略沿用原先封存的决定。</p>
+<div class="stats" id="archiveStats">
+</div>
+<div class="controls" role="group" aria-label="起算时钟">
+<button id="request" aria-pressed="true">从实际请求</button>
+<button id="appointment" aria-pressed="false">从原预约</button>
+</div>
+<div class="panel">
+<p id="clockDescription">
+</p>
+<div class="controls">
+<label for="reservation">选择预约</label>
+<select id="reservation">
+</select>
+<button id="exception">跳到首次迟发</button>
+<button id="missed">跳到首次漏约</button>
+</div>
+<h3 id="groundTitle" aria-live="polite">
+</h3>
+<dl class="timeRows" id="groundClock">
+</dl>
+<p id="groundMeaning">
+</p>
+<details>
+<summary>打开全部预约序号</summary>
+<p class="muted">实线为已发，浅棕色为启动等待至少 1 秒，红色虚线为未取得有效返回，点线为待测。1 秒仅用于浏览筛选。原采集协议允许最多晚启动 120 秒。</p>
+<div class="reservations" id="reservations" role="group" aria-label="全部档案预约">
+</div>
+</details>
+</div>
+<div id="groundResults">
+</div>
+<p class="muted">这里实测的是档案 HTTP 字节、等待和校验时长。放行采用设定的一秒一个槽、首槽下单、模拟费 0.10。上游缓存、网络位置与时段共同影响一次请求，重复部署可以得到不同的延迟。</p>
+</section>
+<section id="methods">
+<h2>数据与复算</h2>
+<p>下载与本页内嵌内容逐字节相同的匿名 JSON。云图按槽及按地点分别汇总，档案仅保留预约序号、状态、UTC 和字节。下载后可核对收件数、实际字节、每槽放行与外部见证覆盖。</p>
+<div class="buttons">
+<button id="download">下载匿名 JSON</button>
+<a href="observation-clock-data.json" download>独立 JSON 文件</a>
+</div>
+<details>
+<summary>用 Python 标准库复算覆盖与字节</summary>
+<p>把下载的 JSON 放在当前目录，在 Python 中运行。UTC 字段均使用同一天、三位毫秒、时区 Z 的统一格式，可直接按时间顺序比较。</p>
+<pre><code>import json
+from pathlib import Path
+
+data = json.loads(Path("observation-clock-data.json").read_bytes())
+windows = [w for w in data["goes"]["windows"] if w["status"] == "complete"]
+scans = [(s["scan_utc"], w["witness"]["upper_utc"])
+         for w in windows for s in w["slots"]]
+covered = sum(upper is not None and scan &gt; upper for scan, upper in scans)
+rows = data["ground"]["rows"]
+print("有独立时序证据的扫描 / 全体扫描", covered, len(scans))
+print("实际请求 / 全部预约", sum(bool(r["requested_utc"]) for r in rows), len(rows))
+print("实际收到的字节", sum(r["received_bytes"] for r in rows))</code></pre>
+</details>
+<details>
+<summary>验收规则、单位与来源</summary>
+<p>West 中心 12 × 12 像元，至少 95% 的像元质量合格，且其中至少 90% 为官方 BCM 晴空才通过。有效像元不足归入未知。正确放行 +1，误发 −2，弃权 0。East 整景一次模拟费 0.10，可跨地点与槽共用。不确定端点按同一产品在政策间共享计算。这里没有商业账单或人工工时测量。</p>
+<p>外部见证把同一窗的采购、最终放行及稠密光流行动的本机文件摘要绑定在同一次 GitHub push 工作流创建事件。这里以匿名汇总开放 UTC 与覆盖，私有仓的服务器记录另行保管。</p>
+<p class="source">
+<a href="https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ncdc%3AC01503">NOAA ABI 云掩膜产品</a> · <a href="https://registry.opendata.aws/noaa-goes/">NOAA 开放云图档案</a> · <a href="https://worldstrat.github.io/">WorldStrat 原始项目</a>
+</p>
+<div id="hashes">
+</div>
+</details>
+</section>
+</main>
+<footer>
+<nav>
+<a href="index.html">研究页面目录</a>
+<a href="evidence-review.html">返回复核研究</a>
+</nav>
+</footer>
+<script type="application/json" id="clock-data">{"schema_version":"mission-public-observation-clock/1","status":"final","goes":{"windows":[{"anchor_utc":"2026-12-01T06:00:00.000Z","status":"complete","sites":16,"purchase_utc":"2026-12-01T06:00:48.260Z","delivery_utc":"2026-12-01T06:00:48.838Z","flow_utc":"2026-12-01T06:00:50.214Z","witness":{"status":"unregistered","created_utc":null,"upper_utc":null},"orders":0,"slots":[{"slot":1,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T06:11:18.300Z","published_utc":"2026-12-01T06:14:38.000Z","server_lead_s":null,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":2,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T06:16:18.300Z","published_utc":"2026-12-01T06:19:39.000Z","server_lead_s":null,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":3,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T06:21:18.300Z","published_utc":"2026-12-01T06:24:40.000Z","server_lead_s":null,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":4,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T06:26:18.300Z","published_utc":"2026-12-01T06:29:41.000Z","server_lead_s":null,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":5,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T06:31:18.300Z","published_utc":"2026-12-01T06:34:34.000Z","server_lead_s":null,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":6,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T06:36:18.300Z","published_utc":"2026-12-01T06:39:38.000Z","server_lead_s":null,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":7,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T06:41:18.300Z","published_utc":"2026-12-01T06:44:37.000Z","server_lead_s":null,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":8,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T06:46:18.300Z","published_utc":"2026-12-01T06:49:41.000Z","server_lead_s":null,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}}],"site_totals":[{"site":"S01","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S02","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S03","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S04","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S05","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S06","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S07","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S08","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S09","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S10","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S11","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S12","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S13","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S14","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S15","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S16","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}}],"comparators":{"west_ensemble":{"added":0,"withdrawn":0,"order_delta":0,"net_bounds":[0.0,0.0]},"west_persistence":{"added":0,"withdrawn":0,"order_delta":0,"net_bounds":[0.0,0.0]},"free_dense_flow":{"added":0,"withdrawn":0,"order_delta":0,"net_bounds":[0.0,0.0]},"always_whole":{"added":0,"withdrawn":0,"order_delta":-1,"net_bounds":[0.1,0.1]}},"changed_vs_masked":0,"primary_minus_west":[0.0,0.0]},{"anchor_utc":"2026-12-01T07:25:00.000Z","status":"complete","sites":16,"purchase_utc":"2026-12-01T07:25:02.221Z","delivery_utc":"2026-12-01T07:25:02.697Z","flow_utc":"2026-12-01T07:25:03.615Z","witness":{"status":"unregistered","created_utc":null,"upper_utc":null},"orders":0,"slots":[{"slot":1,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T07:36:18.300Z","published_utc":"2026-12-01T07:39:34.000Z","server_lead_s":null,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":2,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T07:41:18.300Z","published_utc":"2026-12-01T07:44:37.000Z","server_lead_s":null,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":3,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T07:46:18.300Z","published_utc":"2026-12-01T07:49:37.000Z","server_lead_s":null,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":4,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T07:51:18.300Z","published_utc":"2026-12-01T07:54:35.000Z","server_lead_s":null,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":5,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T07:56:18.300Z","published_utc":"2026-12-01T07:59:35.000Z","server_lead_s":null,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":6,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T08:01:18.300Z","published_utc":"2026-12-01T08:04:48.000Z","server_lead_s":null,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":7,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T08:06:18.300Z","published_utc":"2026-12-01T08:09:37.000Z","server_lead_s":null,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":8,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T08:11:18.300Z","published_utc":"2026-12-01T08:14:36.000Z","server_lead_s":null,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}}],"site_totals":[{"site":"S01","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S02","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S03","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S04","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S05","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S06","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S07","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S08","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S09","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S10","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S11","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S12","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S13","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S14","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S15","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S16","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}}],"comparators":{"west_ensemble":{"added":0,"withdrawn":0,"order_delta":0,"net_bounds":[0.0,0.0]},"west_persistence":{"added":0,"withdrawn":0,"order_delta":0,"net_bounds":[0.0,0.0]},"free_dense_flow":{"added":0,"withdrawn":0,"order_delta":0,"net_bounds":[0.0,0.0]},"always_whole":{"added":0,"withdrawn":0,"order_delta":-1,"net_bounds":[0.1,0.1]}},"changed_vs_masked":0,"primary_minus_west":[0.0,0.0]},{"anchor_utc":"2026-12-01T08:50:00.000Z","status":"complete","sites":16,"purchase_utc":"2026-12-01T08:50:02.028Z","delivery_utc":"2026-12-01T08:50:02.484Z","flow_utc":"2026-12-01T08:50:03.606Z","witness":{"status":"verified","created_utc":"2026-12-01T09:23:14.000Z","upper_utc":"2026-12-01T09:23:15.000Z"},"orders":0,"slots":[{"slot":1,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T09:01:18.300Z","published_utc":"2026-12-01T09:04:38.000Z","server_lead_s":-1316.7,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":2,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T09:06:18.300Z","published_utc":"2026-12-01T09:09:39.000Z","server_lead_s":-1016.7,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":3,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T09:11:18.300Z","published_utc":"2026-12-01T09:14:38.000Z","server_lead_s":-716.7,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":4,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T09:16:18.300Z","published_utc":"2026-12-01T09:19:42.000Z","server_lead_s":-416.7,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":5,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T09:21:18.300Z","published_utc":"2026-12-01T09:24:37.000Z","server_lead_s":-116.7,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":6,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T09:26:18.300Z","published_utc":"2026-12-01T09:29:36.000Z","server_lead_s":183.3,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":7,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T09:31:18.300Z","published_utc":"2026-12-01T09:34:37.000Z","server_lead_s":483.3,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":8,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T09:36:18.300Z","published_utc":"2026-12-01T09:39:37.000Z","server_lead_s":783.3,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}}],"site_totals":[{"site":"S01","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S02","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S03","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S04","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S05","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S06","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S07","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S08","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S09","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S10","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S11","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S12","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S13","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S14","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S15","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S16","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}}],"comparators":{"west_ensemble":{"added":0,"withdrawn":0,"order_delta":0,"net_bounds":[0.0,0.0]},"west_persistence":{"added":0,"withdrawn":0,"order_delta":0,"net_bounds":[0.0,0.0]},"free_dense_flow":{"added":0,"withdrawn":0,"order_delta":0,"net_bounds":[0.0,0.0]},"always_whole":{"added":0,"withdrawn":0,"order_delta":-1,"net_bounds":[0.1,0.1]}},"changed_vs_masked":0,"primary_minus_west":[0.0,0.0]},{"anchor_utc":"2026-12-01T10:15:00.000Z","status":"complete","sites":16,"purchase_utc":"2026-12-01T10:15:02.124Z","delivery_utc":"2026-12-01T10:15:02.619Z","flow_utc":"2026-12-01T10:15:03.616Z","witness":{"status":"verified","created_utc":"2026-12-01T10:15:06.000Z","upper_utc":"2026-12-01T10:15:07.000Z"},"orders":0,"slots":[{"slot":1,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T10:26:18.300Z","published_utc":"2026-12-01T10:29:35.000Z","server_lead_s":671.3,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":2,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T10:31:18.300Z","published_utc":"2026-12-01T10:34:41.000Z","server_lead_s":971.3,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":3,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T10:36:18.300Z","published_utc":"2026-12-01T10:39:39.000Z","server_lead_s":1271.3,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":4,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T10:41:18.300Z","published_utc":"2026-12-01T10:44:41.000Z","server_lead_s":1571.3,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":5,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T10:46:18.300Z","published_utc":"2026-12-01T10:49:38.000Z","server_lead_s":1871.3,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":6,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T10:51:18.300Z","published_utc":"2026-12-01T10:54:37.000Z","server_lead_s":2171.3,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":7,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T10:56:18.300Z","published_utc":"2026-12-01T10:59:37.000Z","server_lead_s":2471.3,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":8,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T11:01:18.300Z","published_utc":"2026-12-01T11:04:35.000Z","server_lead_s":2771.3,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}}],"site_totals":[{"site":"S01","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S02","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S03","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S04","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S05","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S06","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S07","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S08","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S09","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S10","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S11","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S12","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S13","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S14","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S15","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S16","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}}],"comparators":{"west_ensemble":{"added":0,"withdrawn":0,"order_delta":0,"net_bounds":[0.0,0.0]},"west_persistence":{"added":0,"withdrawn":0,"order_delta":0,"net_bounds":[0.0,0.0]},"free_dense_flow":{"added":0,"withdrawn":0,"order_delta":0,"net_bounds":[0.0,0.0]},"always_whole":{"added":0,"withdrawn":0,"order_delta":-1,"net_bounds":[0.1,0.1]}},"changed_vs_masked":0,"primary_minus_west":[0.0,0.0]},{"anchor_utc":"2026-12-01T11:40:00.000Z","status":"complete","sites":16,"purchase_utc":"2026-12-01T11:40:02.185Z","delivery_utc":"2026-12-01T11:40:02.656Z","flow_utc":"2026-12-01T11:40:03.632Z","witness":{"status":"verified","created_utc":"2026-12-01T11:40:07.000Z","upper_utc":"2026-12-01T11:40:08.000Z"},"orders":1,"slots":[{"slot":1,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T11:51:18.300Z","published_utc":"2026-12-01T11:54:37.000Z","server_lead_s":670.3,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":2,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T11:56:18.300Z","published_utc":"2026-12-01T11:59:36.000Z","server_lead_s":970.3,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":3,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T12:01:18.300Z","published_utc":"2026-12-01T12:04:44.000Z","server_lead_s":1270.3,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":4,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T12:06:18.300Z","published_utc":"2026-12-01T12:09:36.000Z","server_lead_s":1570.3,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":5,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T12:11:18.300Z","published_utc":"2026-12-01T12:14:37.000Z","server_lead_s":1870.3,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":6,"west_changes":{"added":[0,0,0],"withdrawn":[0,1,0]},"scan_utc":"2026-12-01T12:16:18.300Z","published_utc":"2026-12-01T12:19:40.000Z","server_lead_s":2170.3,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":1,"correct":0,"incorrect":1,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":7,"west_changes":{"added":[0,0,0],"withdrawn":[0,1,0]},"scan_utc":"2026-12-01T12:21:18.300Z","published_utc":"2026-12-01T12:24:38.000Z","server_lead_s":2470.3,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":1,"correct":0,"incorrect":1,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"slot":8,"west_changes":{"added":[0,0,0],"withdrawn":[0,0,0]},"scan_utc":"2026-12-01T12:26:18.300Z","published_utc":"2026-12-01T12:29:35.000Z","server_lead_s":2770.3,"pass":0,"fail":16,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}}],"site_totals":[{"site":"S01","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S02","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S03","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S04","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S05","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S06","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S07","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S08","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S09","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S10","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S11","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S12","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":2,"correct":0,"incorrect":2,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S13","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S14","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S15","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}},{"site":"S16","pass":0,"fail":8,"unknown":0,"policies":{"shared_if_worth":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_ensemble":{"released":0,"correct":0,"incorrect":0,"unknown":0},"free_dense_flow":{"released":0,"correct":0,"incorrect":0,"unknown":0},"west_persistence":{"released":0,"correct":0,"incorrect":0,"unknown":0}}}],"comparators":{"west_ensemble":{"added":0,"withdrawn":2,"order_delta":1,"net_bounds":[3.9,3.9]},"west_persistence":{"added":0,"withdrawn":0,"order_delta":1,"net_bounds":[-0.1,-0.1]},"free_dense_flow":{"added":0,"withdrawn":0,"order_delta":1,"net_bounds":[-0.1,-0.1]},"always_whole":{"added":0,"withdrawn":0,"order_delta":0,"net_bounds":[0.0,0.0]}},"changed_vs_masked":2,"primary_minus_west":[3.9,3.9]}],"network":{"west_objects":56,"east_objects":6,"failed_attempts":0,"catalog_requests":56,"pixel_bytes":220575627,"catalog_bytes":209612,"total_bytes":220785239}},"ground":{"rows":[{"ordinal":1,"scheduled_utc":"2026-12-01T03:27:30.000Z","status":"success","requested_utc":"2026-12-01T03:27:30.040Z","completed_utc":"2026-12-01T03:27:30.586Z","received_bytes":367970,"request_seconds":0.5467688972130418,"start_lag_s":0.04,"appointment_seconds":0.586},{"ordinal":2,"scheduled_utc":"2026-12-01T03:32:45.000Z","status":"success","requested_utc":"2026-12-01T03:32:45.015Z","completed_utc":"2026-12-01T03:32:45.474Z","received_bytes":362195,"request_seconds":0.4587351460941136,"start_lag_s":0.015,"appointment_seconds":0.474},{"ordinal":3,"scheduled_utc":"2026-12-01T03:38:00.000Z","status":"success","requested_utc":"2026-12-01T03:38:00.012Z","completed_utc":"2026-12-01T03:38:00.489Z","received_bytes":406336,"request_seconds":0.4765289491042495,"start_lag_s":0.012,"appointment_seconds":0.489},{"ordinal":4,"scheduled_utc":"2026-12-01T03:43:15.000Z","status":"success","requested_utc":"2026-12-01T03:43:15.011Z","completed_utc":"2026-12-01T03:43:15.474Z","received_bytes":375255,"request_seconds":0.46241584001109004,"start_lag_s":0.011,"appointment_seconds":0.474},{"ordinal":5,"scheduled_utc":"2026-12-01T03:48:30.000Z","status":"success","requested_utc":"2026-12-01T03:48:30.013Z","completed_utc":"2026-12-01T03:48:30.513Z","received_bytes":391877,"request_seconds":0.5001838817261159,"start_lag_s":0.013,"appointment_seconds":0.513},{"ordinal":6,"scheduled_utc":"2026-12-01T03:53:45.000Z","status":"success","requested_utc":"2026-12-01T03:53:45.019Z","completed_utc":"2026-12-01T03:53:45.506Z","received_bytes":214174,"request_seconds":0.4872383829206228,"start_lag_s":0.019,"appointment_seconds":0.506},{"ordinal":7,"scheduled_utc":"2026-12-01T03:59:00.000Z","status":"success","requested_utc":"2026-12-01T03:59:00.013Z","completed_utc":"2026-12-01T03:59:00.495Z","received_bytes":380005,"request_seconds":0.48200644366443157,"start_lag_s":0.013,"appointment_seconds":0.495},{"ordinal":8,"scheduled_utc":"2026-12-01T04:04:15.000Z","status":"success","requested_utc":"2026-12-01T04:04:15.011Z","completed_utc":"2026-12-01T04:04:15.612Z","received_bytes":374278,"request_seconds":0.6015995326451957,"start_lag_s":0.011,"appointment_seconds":0.612},{"ordinal":9,"scheduled_utc":"2026-12-01T04:09:30.000Z","status":"success","requested_utc":"2026-12-01T04:09:30.013Z","completed_utc":"2026-12-01T04:09:30.561Z","received_bytes":387904,"request_seconds":0.5477467328310013,"start_lag_s":0.013,"appointment_seconds":0.561},{"ordinal":10,"scheduled_utc":"2026-12-01T04:14:45.000Z","status":"success","requested_utc":"2026-12-01T04:14:45.013Z","completed_utc":"2026-12-01T04:14:45.552Z","received_bytes":361215,"request_seconds":0.5388423446565866,"start_lag_s":0.013,"appointment_seconds":0.552},{"ordinal":11,"scheduled_utc":"2026-12-01T04:20:00.000Z","status":"success","requested_utc":"2026-12-01T04:20:00.013Z","completed_utc":"2026-12-01T04:20:00.628Z","received_bytes":377530,"request_seconds":0.6154729928821325,"start_lag_s":0.013,"appointment_seconds":0.628},{"ordinal":12,"scheduled_utc":"2026-12-01T04:25:15.000Z","status":"success","requested_utc":"2026-12-01T04:25:15.013Z","completed_utc":"2026-12-01T04:25:15.482Z","received_bytes":351449,"request_seconds":0.4692388894036412,"start_lag_s":0.013,"appointment_seconds":0.482},{"ordinal":13,"scheduled_utc":"2026-12-01T04:30:30.000Z","status":"success","requested_utc":"2026-12-01T04:30:30.010Z","completed_utc":"2026-12-01T04:30:30.547Z","received_bytes":386669,"request_seconds":0.5365987848490477,"start_lag_s":0.01,"appointment_seconds":0.547},{"ordinal":14,"scheduled_utc":"2026-12-01T04:35:45.000Z","status":"success","requested_utc":"2026-12-01T04:35:45.014Z","completed_utc":"2026-12-01T04:35:45.707Z","received_bytes":384437,"request_seconds":0.6926851039752364,"start_lag_s":0.014,"appointment_seconds":0.707},{"ordinal":15,"scheduled_utc":"2026-12-01T04:41:00.000Z","status":"success","requested_utc":"2026-12-01T04:41:00.010Z","completed_utc":"2026-12-01T04:41:00.450Z","received_bytes":362226,"request_seconds":0.43990079080685973,"start_lag_s":0.01,"appointment_seconds":0.45},{"ordinal":16,"scheduled_utc":"2026-12-01T04:46:15.000Z","status":"success","requested_utc":"2026-12-01T04:46:15.018Z","completed_utc":"2026-12-01T04:46:15.429Z","received_bytes":343862,"request_seconds":0.41146320989355445,"start_lag_s":0.018,"appointment_seconds":0.429},{"ordinal":17,"scheduled_utc":"2026-12-01T04:51:30.000Z","status":"success","requested_utc":"2026-12-01T04:51:30.012Z","completed_utc":"2026-12-01T04:51:30.474Z","received_bytes":315888,"request_seconds":0.46233968809247017,"start_lag_s":0.012,"appointment_seconds":0.474},{"ordinal":18,"scheduled_utc":"2026-12-01T04:56:45.000Z","status":"success","requested_utc":"2026-12-01T04:56:45.013Z","completed_utc":"2026-12-01T04:56:45.466Z","received_bytes":310732,"request_seconds":0.45298707485198975,"start_lag_s":0.013,"appointment_seconds":0.466},{"ordinal":19,"scheduled_utc":"2026-12-01T05:02:00.000Z","status":"success","requested_utc":"2026-12-01T05:02:00.011Z","completed_utc":"2026-12-01T05:02:00.701Z","received_bytes":411057,"request_seconds":0.6905307499691844,"start_lag_s":0.011,"appointment_seconds":0.701},{"ordinal":20,"scheduled_utc":"2026-12-01T05:07:15.000Z","status":"success","requested_utc":"2026-12-01T05:07:15.012Z","completed_utc":"2026-12-01T05:07:15.535Z","received_bytes":329707,"request_seconds":0.5237364298664033,"start_lag_s":0.012,"appointment_seconds":0.535},{"ordinal":21,"scheduled_utc":"2026-12-01T05:12:30.000Z","status":"missed","requested_utc":null,"completed_utc":null,"received_bytes":0,"request_seconds":null,"start_lag_s":null,"appointment_seconds":null},{"ordinal":22,"scheduled_utc":"2026-12-01T05:17:45.000Z","status":"success","requested_utc":"2026-12-01T05:19:23.907Z","completed_utc":"2026-12-01T05:19:24.468Z","received_bytes":342649,"request_seconds":0.5612695231102407,"start_lag_s":98.907,"appointment_seconds":99.468},{"ordinal":23,"scheduled_utc":"2026-12-01T05:23:00.000Z","status":"success","requested_utc":"2026-12-01T05:23:00.011Z","completed_utc":"2026-12-01T05:23:00.449Z","received_bytes":376569,"request_seconds":0.43825310096144676,"start_lag_s":0.011,"appointment_seconds":0.449},{"ordinal":24,"scheduled_utc":"2026-12-01T05:28:15.000Z","status":"success","requested_utc":"2026-12-01T05:28:15.010Z","completed_utc":"2026-12-01T05:28:15.551Z","received_bytes":338994,"request_seconds":0.5416210968978703,"start_lag_s":0.01,"appointment_seconds":0.551},{"ordinal":25,"scheduled_utc":"2026-12-01T05:33:30.000Z","status":"success","requested_utc":"2026-12-01T05:33:30.011Z","completed_utc":"2026-12-01T05:33:30.583Z","received_bytes":298832,"request_seconds":0.5728918868117034,"start_lag_s":0.011,"appointment_seconds":0.583},{"ordinal":26,"scheduled_utc":"2026-12-01T05:38:45.000Z","status":"success","requested_utc":"2026-12-01T05:38:45.038Z","completed_utc":"2026-12-01T05:38:45.492Z","received_bytes":409625,"request_seconds":0.45385375898331404,"start_lag_s":0.038,"appointment_seconds":0.492},{"ordinal":27,"scheduled_utc":"2026-12-01T05:44:00.000Z","status":"success","requested_utc":"2026-12-01T05:44:00.014Z","completed_utc":"2026-12-01T05:44:00.444Z","received_bytes":387911,"request_seconds":0.4300127550959587,"start_lag_s":0.014,"appointment_seconds":0.444},{"ordinal":28,"scheduled_utc":"2026-12-01T05:49:15.000Z","status":"success","requested_utc":"2026-12-01T05:49:15.013Z","completed_utc":"2026-12-01T05:49:15.441Z","received_bytes":379416,"request_seconds":0.4281644825823605,"start_lag_s":0.013,"appointment_seconds":0.441},{"ordinal":29,"scheduled_utc":"2026-12-01T05:54:30.000Z","status":"success","requested_utc":"2026-12-01T05:54:30.013Z","completed_utc":"2026-12-01T05:54:30.470Z","received_bytes":375309,"request_seconds":0.4571608076803386,"start_lag_s":0.013,"appointment_seconds":0.47},{"ordinal":30,"scheduled_utc":"2026-12-01T05:59:45.000Z","status":"success","requested_utc":"2026-12-01T05:59:45.018Z","completed_utc":"2026-12-01T05:59:45.563Z","received_bytes":364707,"request_seconds":0.5456446819007397,"start_lag_s":0.018,"appointment_seconds":0.563},{"ordinal":31,"scheduled_utc":"2026-12-01T06:05:00.000Z","status":"success","requested_utc":"2026-12-01T06:05:00.012Z","completed_utc":"2026-12-01T06:05:00.609Z","received_bytes":362227,"request_seconds":0.5973106152378023,"start_lag_s":0.012,"appointment_seconds":0.609},{"ordinal":32,"scheduled_utc":"2026-12-01T06:10:15.000Z","status":"success","requested_utc":"2026-12-01T06:10:15.009Z","completed_utc":"2026-12-01T06:10:15.596Z","received_bytes":299134,"request_seconds":0.5868505388498306,"start_lag_s":0.009,"appointment_seconds":0.596},{"ordinal":33,"scheduled_utc":"2026-12-01T06:15:30.000Z","status":"success","requested_utc":"2026-12-01T06:15:30.016Z","completed_utc":"2026-12-01T06:15:30.486Z","received_bytes":356074,"request_seconds":0.4697297951206565,"start_lag_s":0.016,"appointment_seconds":0.486},{"ordinal":34,"scheduled_utc":"2026-12-01T06:20:45.000Z","status":"success","requested_utc":"2026-12-01T06:20:45.016Z","completed_utc":"2026-12-01T06:20:45.511Z","received_bytes":357035,"request_seconds":0.49517645221203566,"start_lag_s":0.016,"appointment_seconds":0.511},{"ordinal":35,"scheduled_utc":"2026-12-01T06:26:00.000Z","status":"success","requested_utc":"2026-12-01T06:26:00.014Z","completed_utc":"2026-12-01T06:26:00.557Z","received_bytes":334331,"request_seconds":0.5431196838617325,"start_lag_s":0.014,"appointment_seconds":0.557},{"ordinal":36,"scheduled_utc":"2026-12-01T06:31:15.000Z","status":"success","requested_utc":"2026-12-01T06:31:15.013Z","completed_utc":"2026-12-01T06:31:15.590Z","received_bytes":369492,"request_seconds":0.576582252047956,"start_lag_s":0.013,"appointment_seconds":0.59},{"ordinal":37,"scheduled_utc":"2026-12-01T06:36:30.000Z","status":"success","requested_utc":"2026-12-01T06:36:30.013Z","completed_utc":"2026-12-01T06:36:30.616Z","received_bytes":403534,"request_seconds":0.6024406072683632,"start_lag_s":0.013,"appointment_seconds":0.616},{"ordinal":38,"scheduled_utc":"2026-12-01T06:41:45.000Z","status":"success","requested_utc":"2026-12-01T06:41:45.013Z","completed_utc":"2026-12-01T06:41:45.505Z","received_bytes":328764,"request_seconds":0.4926190082915127,"start_lag_s":0.013,"appointment_seconds":0.505},{"ordinal":39,"scheduled_utc":"2026-12-01T06:47:00.000Z","status":"success","requested_utc":"2026-12-01T06:47:00.012Z","completed_utc":"2026-12-01T06:47:00.521Z","received_bytes":387307,"request_seconds":0.5097152800299227,"start_lag_s":0.012,"appointment_seconds":0.521},{"ordinal":40,"scheduled_utc":"2026-12-01T06:52:15.000Z","status":"success","requested_utc":"2026-12-01T06:52:15.021Z","completed_utc":"2026-12-01T06:52:15.516Z","received_bytes":352091,"request_seconds":0.4945878656581044,"start_lag_s":0.021,"appointment_seconds":0.516},{"ordinal":41,"scheduled_utc":"2026-12-01T06:57:30.000Z","status":"success","requested_utc":"2026-12-01T06:57:30.013Z","completed_utc":"2026-12-01T06:57:30.477Z","received_bytes":384852,"request_seconds":0.4645656649954617,"start_lag_s":0.013,"appointment_seconds":0.477},{"ordinal":42,"scheduled_utc":"2026-12-01T07:02:45.000Z","status":"success","requested_utc":"2026-12-01T07:02:45.018Z","completed_utc":"2026-12-01T07:02:45.533Z","received_bytes":365262,"request_seconds":0.5150624327361584,"start_lag_s":0.018,"appointment_seconds":0.533},{"ordinal":43,"scheduled_utc":"2026-12-01T07:08:00.000Z","status":"success","requested_utc":"2026-12-01T07:08:00.014Z","completed_utc":"2026-12-01T07:08:00.567Z","received_bytes":322825,"request_seconds":0.5533638852648437,"start_lag_s":0.014,"appointment_seconds":0.567},{"ordinal":44,"scheduled_utc":"2026-12-01T07:13:15.000Z","status":"success","requested_utc":"2026-12-01T07:13:15.012Z","completed_utc":"2026-12-01T07:13:15.533Z","received_bytes":354864,"request_seconds":0.5207162890583277,"start_lag_s":0.012,"appointment_seconds":0.533},{"ordinal":45,"scheduled_utc":"2026-12-01T07:18:30.000Z","status":"success","requested_utc":"2026-12-01T07:18:30.010Z","completed_utc":"2026-12-01T07:18:30.463Z","received_bytes":391582,"request_seconds":0.4524130537174642,"start_lag_s":0.01,"appointment_seconds":0.463},{"ordinal":46,"scheduled_utc":"2026-12-01T07:23:45.000Z","status":"success","requested_utc":"2026-12-01T07:23:45.012Z","completed_utc":"2026-12-01T07:23:45.443Z","received_bytes":371348,"request_seconds":0.4313894282095134,"start_lag_s":0.012,"appointment_seconds":0.443},{"ordinal":47,"scheduled_utc":"2026-12-01T07:29:00.000Z","status":"success","requested_utc":"2026-12-01T07:29:00.020Z","completed_utc":"2026-12-01T07:29:00.546Z","received_bytes":386603,"request_seconds":0.5261439690366387,"start_lag_s":0.02,"appointment_seconds":0.546},{"ordinal":48,"scheduled_utc":"2026-12-01T07:34:15.000Z","status":"success","requested_utc":"2026-12-01T07:34:15.012Z","completed_utc":"2026-12-01T07:34:15.529Z","received_bytes":346770,"request_seconds":0.5163384396582842,"start_lag_s":0.012,"appointment_seconds":0.529},{"ordinal":49,"scheduled_utc":"2026-12-01T07:39:30.000Z","status":"success","requested_utc":"2026-12-01T07:39:30.013Z","completed_utc":"2026-12-01T07:39:30.580Z","received_bytes":405140,"request_seconds":0.5672062267549336,"start_lag_s":0.013,"appointment_seconds":0.58},{"ordinal":50,"scheduled_utc":"2026-12-01T07:44:45.000Z","status":"success","requested_utc":"2026-12-01T07:44:45.014Z","completed_utc":"2026-12-01T07:44:45.591Z","received_bytes":360475,"request_seconds":0.5768575146794319,"start_lag_s":0.014,"appointment_seconds":0.591},{"ordinal":51,"scheduled_utc":"2026-12-01T07:50:00.000Z","status":"success","requested_utc":"2026-12-01T07:50:00.013Z","completed_utc":"2026-12-01T07:50:00.452Z","received_bytes":352183,"request_seconds":0.4387628920376301,"start_lag_s":0.013,"appointment_seconds":0.452},{"ordinal":52,"scheduled_utc":"2026-12-01T07:55:15.000Z","status":"success","requested_utc":"2026-12-01T07:55:15.013Z","completed_utc":"2026-12-01T07:55:15.512Z","received_bytes":418486,"request_seconds":0.49820231925696135,"start_lag_s":0.013,"appointment_seconds":0.512},{"ordinal":53,"scheduled_utc":"2026-12-01T08:00:30.000Z","status":"success","requested_utc":"2026-12-01T08:00:30.013Z","completed_utc":"2026-12-01T08:00:30.423Z","received_bytes":348303,"request_seconds":0.410725899040699,"start_lag_s":0.013,"appointment_seconds":0.423},{"ordinal":54,"scheduled_utc":"2026-12-01T08:05:45.000Z","status":"success","requested_utc":"2026-12-01T08:05:45.013Z","completed_utc":"2026-12-01T08:05:45.693Z","received_bytes":365087,"request_seconds":0.6805881801992655,"start_lag_s":0.013,"appointment_seconds":0.693},{"ordinal":55,"scheduled_utc":"2026-12-01T08:11:00.000Z","status":"success","requested_utc":"2026-12-01T08:11:00.011Z","completed_utc":"2026-12-01T08:11:00.603Z","received_bytes":353884,"request_seconds":0.5918364743702114,"start_lag_s":0.011,"appointment_seconds":0.603},{"ordinal":56,"scheduled_utc":"2026-12-01T08:16:15.000Z","status":"success","requested_utc":"2026-12-01T08:16:15.018Z","completed_utc":"2026-12-01T08:16:15.448Z","received_bytes":428415,"request_seconds":0.42999839782714844,"start_lag_s":0.018,"appointment_seconds":0.448},{"ordinal":57,"scheduled_utc":"2026-12-01T08:21:30.000Z","status":"success","requested_utc":"2026-12-01T08:21:30.015Z","completed_utc":"2026-12-01T08:21:30.629Z","received_bytes":334342,"request_seconds":0.6133234268054366,"start_lag_s":0.015,"appointment_seconds":0.629},{"ordinal":58,"scheduled_utc":"2026-12-01T08:26:45.000Z","status":"success","requested_utc":"2026-12-01T08:26:45.014Z","completed_utc":"2026-12-01T08:26:45.542Z","received_bytes":366337,"request_seconds":0.5277851540595293,"start_lag_s":0.014,"appointment_seconds":0.542},{"ordinal":59,"scheduled_utc":"2026-12-01T08:32:00.000Z","status":"success","requested_utc":"2026-12-01T08:32:00.013Z","completed_utc":"2026-12-01T08:32:00.444Z","received_bytes":414291,"request_seconds":0.4305387241765857,"start_lag_s":0.013,"appointment_seconds":0.444},{"ordinal":60,"scheduled_utc":"2026-12-01T08:37:15.000Z","status":"success","requested_utc":"2026-12-01T08:37:15.013Z","completed_utc":"2026-12-01T08:37:15.496Z","received_bytes":338966,"request_seconds":0.4835882536135614,"start_lag_s":0.013,"appointment_seconds":0.496},{"ordinal":61,"scheduled_utc":"2026-12-01T08:42:30.000Z","status":"success","requested_utc":"2026-12-01T08:42:30.013Z","completed_utc":"2026-12-01T08:42:30.549Z","received_bytes":333889,"request_seconds":0.5358666912652552,"start_lag_s":0.013,"appointment_seconds":0.549},{"ordinal":62,"scheduled_utc":"2026-12-01T08:47:45.000Z","status":"success","requested_utc":"2026-12-01T08:47:45.012Z","completed_utc":"2026-12-01T08:47:45.478Z","received_bytes":341304,"request_seconds":0.4661483345553279,"start_lag_s":0.012,"appointment_seconds":0.478},{"ordinal":63,"scheduled_utc":"2026-12-01T08:53:00.000Z","status":"success","requested_utc":"2026-12-01T08:53:00.012Z","completed_utc":"2026-12-01T08:53:00.455Z","received_bytes":360738,"request_seconds":0.44329337403178215,"start_lag_s":0.012,"appointment_seconds":0.455},{"ordinal":64,"scheduled_utc":"2026-12-01T08:58:15.000Z","status":"success","requested_utc":"2026-12-01T08:58:15.020Z","completed_utc":"2026-12-01T08:58:15.476Z","received_bytes":335237,"request_seconds":0.45676626823842525,"start_lag_s":0.02,"appointment_seconds":0.476},{"ordinal":65,"scheduled_utc":"2026-12-01T09:03:30.000Z","status":"success","requested_utc":"2026-12-01T09:03:30.019Z","completed_utc":"2026-12-01T09:03:30.587Z","received_bytes":399335,"request_seconds":0.567173212300986,"start_lag_s":0.019,"appointment_seconds":0.587},{"ordinal":66,"scheduled_utc":"2026-12-01T09:08:45.000Z","status":"success","requested_utc":"2026-12-01T09:08:45.012Z","completed_utc":"2026-12-01T09:08:45.520Z","received_bytes":368792,"request_seconds":0.5081055909395218,"start_lag_s":0.012,"appointment_seconds":0.52},{"ordinal":67,"scheduled_utc":"2026-12-01T09:14:00.000Z","status":"success","requested_utc":"2026-12-01T09:14:00.012Z","completed_utc":"2026-12-01T09:14:00.633Z","received_bytes":375768,"request_seconds":0.6208720756694674,"start_lag_s":0.012,"appointment_seconds":0.633},{"ordinal":68,"scheduled_utc":"2026-12-01T09:19:15.000Z","status":"success","requested_utc":"2026-12-01T09:19:15.013Z","completed_utc":"2026-12-01T09:19:15.476Z","received_bytes":385569,"request_seconds":0.46278489707037807,"start_lag_s":0.013,"appointment_seconds":0.476},{"ordinal":69,"scheduled_utc":"2026-12-01T09:24:30.000Z","status":"success","requested_utc":"2026-12-01T09:24:30.014Z","completed_utc":"2026-12-01T09:24:30.584Z","received_bytes":372186,"request_seconds":0.570628073066473,"start_lag_s":0.014,"appointment_seconds":0.584},{"ordinal":70,"scheduled_utc":"2026-12-01T09:29:45.000Z","status":"success","requested_utc":"2026-12-01T09:29:45.015Z","completed_utc":"2026-12-01T09:29:45.618Z","received_bytes":370216,"request_seconds":0.6039112987928092,"start_lag_s":0.015,"appointment_seconds":0.618},{"ordinal":71,"scheduled_utc":"2026-12-01T09:35:00.000Z","status":"success","requested_utc":"2026-12-01T09:35:00.012Z","completed_utc":"2026-12-01T09:35:00.468Z","received_bytes":345428,"request_seconds":0.45603151991963387,"start_lag_s":0.012,"appointment_seconds":0.468},{"ordinal":72,"scheduled_utc":"2026-12-01T09:40:15.000Z","status":"success","requested_utc":"2026-12-01T09:40:15.018Z","completed_utc":"2026-12-01T09:40:15.556Z","received_bytes":333270,"request_seconds":0.5378260766156018,"start_lag_s":0.018,"appointment_seconds":0.556},{"ordinal":73,"scheduled_utc":"2026-12-01T09:45:30.000Z","status":"success","requested_utc":"2026-12-01T09:45:30.017Z","completed_utc":"2026-12-01T09:45:30.573Z","received_bytes":369681,"request_seconds":0.5559019572101533,"start_lag_s":0.017,"appointment_seconds":0.573},{"ordinal":74,"scheduled_utc":"2026-12-01T09:50:45.000Z","status":"success","requested_utc":"2026-12-01T09:50:45.012Z","completed_utc":"2026-12-01T09:50:45.522Z","received_bytes":396461,"request_seconds":0.5104681639932096,"start_lag_s":0.012,"appointment_seconds":0.522},{"ordinal":75,"scheduled_utc":"2026-12-01T09:56:00.000Z","status":"success","requested_utc":"2026-12-01T09:56:00.014Z","completed_utc":"2026-12-01T09:56:00.441Z","received_bytes":361336,"request_seconds":0.4273696122691035,"start_lag_s":0.014,"appointment_seconds":0.441},{"ordinal":76,"scheduled_utc":"2026-12-01T10:01:15.000Z","status":"success","requested_utc":"2026-12-01T10:01:15.012Z","completed_utc":"2026-12-01T10:01:15.552Z","received_bytes":352463,"request_seconds":0.5402747266925871,"start_lag_s":0.012,"appointment_seconds":0.552},{"ordinal":77,"scheduled_utc":"2026-12-01T10:06:30.000Z","status":"success","requested_utc":"2026-12-01T10:06:30.013Z","completed_utc":"2026-12-01T10:06:30.557Z","received_bytes":383253,"request_seconds":0.5445335698314011,"start_lag_s":0.013,"appointment_seconds":0.557},{"ordinal":78,"scheduled_utc":"2026-12-01T10:11:45.000Z","status":"success","requested_utc":"2026-12-01T10:11:45.013Z","completed_utc":"2026-12-01T10:11:45.527Z","received_bytes":381718,"request_seconds":0.5148870390839875,"start_lag_s":0.013,"appointment_seconds":0.527},{"ordinal":79,"scheduled_utc":"2026-12-01T10:17:00.000Z","status":"success","requested_utc":"2026-12-01T10:17:00.011Z","completed_utc":"2026-12-01T10:17:00.498Z","received_bytes":384650,"request_seconds":0.4868285800330341,"start_lag_s":0.011,"appointment_seconds":0.498},{"ordinal":80,"scheduled_utc":"2026-12-01T10:22:15.000Z","status":"success","requested_utc":"2026-12-01T10:22:15.012Z","completed_utc":"2026-12-01T10:22:15.459Z","received_bytes":340531,"request_seconds":0.44628918543457985,"start_lag_s":0.012,"appointment_seconds":0.459},{"ordinal":81,"scheduled_utc":"2026-12-01T10:27:30.000Z","status":"success","requested_utc":"2026-12-01T10:27:30.014Z","completed_utc":"2026-12-01T10:27:30.526Z","received_bytes":337333,"request_seconds":0.5123259499669075,"start_lag_s":0.014,"appointment_seconds":0.526},{"ordinal":82,"scheduled_utc":"2026-12-01T10:32:45.000Z","status":"success","requested_utc":"2026-12-01T10:32:45.018Z","completed_utc":"2026-12-01T10:32:45.527Z","received_bytes":385651,"request_seconds":0.5087623177096248,"start_lag_s":0.018,"appointment_seconds":0.527},{"ordinal":83,"scheduled_utc":"2026-12-01T10:38:00.000Z","status":"success","requested_utc":"2026-12-01T10:38:00.013Z","completed_utc":"2026-12-01T10:38:00.465Z","received_bytes":307383,"request_seconds":0.4516077539883554,"start_lag_s":0.013,"appointment_seconds":0.465},{"ordinal":84,"scheduled_utc":"2026-12-01T10:43:15.000Z","status":"success","requested_utc":"2026-12-01T10:43:15.016Z","completed_utc":"2026-12-01T10:43:15.590Z","received_bytes":307790,"request_seconds":0.5743790352717042,"start_lag_s":0.016,"appointment_seconds":0.59},{"ordinal":85,"scheduled_utc":"2026-12-01T10:48:30.000Z","status":"success","requested_utc":"2026-12-01T10:48:30.013Z","completed_utc":"2026-12-01T10:48:30.492Z","received_bytes":325721,"request_seconds":0.4791178680025041,"start_lag_s":0.013,"appointment_seconds":0.492},{"ordinal":86,"scheduled_utc":"2026-12-01T10:53:45.000Z","status":"success","requested_utc":"2026-12-01T10:53:45.012Z","completed_utc":"2026-12-01T10:53:45.573Z","received_bytes":413554,"request_seconds":0.5610124939121306,"start_lag_s":0.012,"appointment_seconds":0.573},{"ordinal":87,"scheduled_utc":"2026-12-01T10:59:00.000Z","status":"success","requested_utc":"2026-12-01T10:59:00.012Z","completed_utc":"2026-12-01T10:59:00.468Z","received_bytes":374661,"request_seconds":0.45604776684194803,"start_lag_s":0.012,"appointment_seconds":0.468},{"ordinal":88,"scheduled_utc":"2026-12-01T11:04:15.000Z","status":"success","requested_utc":"2026-12-01T11:04:15.012Z","completed_utc":"2026-12-01T11:04:15.477Z","received_bytes":341659,"request_seconds":0.46455217897892,"start_lag_s":0.012,"appointment_seconds":0.477},{"ordinal":89,"scheduled_utc":"2026-12-01T11:09:30.000Z","status":"success","requested_utc":"2026-12-01T11:09:30.014Z","completed_utc":"2026-12-01T11:09:30.546Z","received_bytes":354264,"request_seconds":0.5315716490149498,"start_lag_s":0.014,"appointment_seconds":0.546},{"ordinal":90,"scheduled_utc":"2026-12-01T11:14:45.000Z","status":"success","requested_utc":"2026-12-01T11:14:45.011Z","completed_utc":"2026-12-01T11:14:45.530Z","received_bytes":369235,"request_seconds":0.51918266993016,"start_lag_s":0.011,"appointment_seconds":0.53},{"ordinal":91,"scheduled_utc":"2026-12-01T11:20:00.000Z","status":"success","requested_utc":"2026-12-01T11:20:00.013Z","completed_utc":"2026-12-01T11:20:00.492Z","received_bytes":410703,"request_seconds":0.4789754180237651,"start_lag_s":0.013,"appointment_seconds":0.492},{"ordinal":92,"scheduled_utc":"2026-12-01T11:25:15.000Z","status":"success","requested_utc":"2026-12-01T11:25:15.014Z","completed_utc":"2026-12-01T11:25:15.642Z","received_bytes":404327,"request_seconds":0.6281572002917528,"start_lag_s":0.014,"appointment_seconds":0.642},{"ordinal":93,"scheduled_utc":"2026-12-01T11:30:30.000Z","status":"success","requested_utc":"2026-12-01T11:30:30.012Z","completed_utc":"2026-12-01T11:30:30.551Z","received_bytes":272227,"request_seconds":0.5388706331141293,"start_lag_s":0.012,"appointment_seconds":0.551},{"ordinal":94,"scheduled_utc":"2026-12-01T11:35:45.000Z","status":"success","requested_utc":"2026-12-01T11:35:45.011Z","completed_utc":"2026-12-01T11:35:45.538Z","received_bytes":388908,"request_seconds":0.5263966550119221,"start_lag_s":0.011,"appointment_seconds":0.538},{"ordinal":95,"scheduled_utc":"2026-12-01T11:41:00.000Z","status":"success","requested_utc":"2026-12-01T11:41:00.012Z","completed_utc":"2026-12-01T11:41:00.496Z","received_bytes":405053,"request_seconds":0.48395040491595864,"start_lag_s":0.012,"appointment_seconds":0.496},{"ordinal":96,"scheduled_utc":"2026-12-01T11:46:15.000Z","status":"success","requested_utc":"2026-12-01T11:46:15.009Z","completed_utc":"2026-12-01T11:46:15.624Z","received_bytes":331413,"request_seconds":0.6152821769937873,"start_lag_s":0.009,"appointment_seconds":0.624},{"ordinal":97,"scheduled_utc":"2026-12-01T11:51:30.000Z","status":"success","requested_utc":"2026-12-01T11:51:30.014Z","completed_utc":"2026-12-01T11:51:30.529Z","received_bytes":391410,"request_seconds":0.5145164001733065,"start_lag_s":0.014,"appointment_seconds":0.529},{"ordinal":98,"scheduled_utc":"2026-12-01T11:56:45.000Z","status":"success","requested_utc":"2026-12-01T11:56:45.014Z","completed_utc":"2026-12-01T11:56:45.513Z","received_bytes":356515,"request_seconds":0.4989518034271896,"start_lag_s":0.014,"appointment_seconds":0.513},{"ordinal":99,"scheduled_utc":"2026-12-01T12:02:00.000Z","status":"success","requested_utc":"2026-12-01T12:02:00.012Z","completed_utc":"2026-12-01T12:02:00.521Z","received_bytes":367141,"request_seconds":0.509209387935698,"start_lag_s":0.012,"appointment_seconds":0.521},{"ordinal":100,"scheduled_utc":"2026-12-01T12:07:15.000Z","status":"success","requested_utc":"2026-12-01T12:07:15.012Z","completed_utc":"2026-12-01T12:07:15.435Z","received_bytes":367873,"request_seconds":0.4230605009943247,"start_lag_s":0.012,"appointment_seconds":0.435},{"ordinal":101,"scheduled_utc":"2026-12-01T12:12:30.000Z","status":"success","requested_utc":"2026-12-01T12:12:30.013Z","completed_utc":"2026-12-01T12:12:30.465Z","received_bytes":391897,"request_seconds":0.4511974351480603,"start_lag_s":0.013,"appointment_seconds":0.465},{"ordinal":102,"scheduled_utc":"2026-12-01T12:17:45.000Z","status":"success","requested_utc":"2026-12-01T12:17:45.013Z","completed_utc":"2026-12-01T12:17:45.472Z","received_bytes":400671,"request_seconds":0.4584965161047876,"start_lag_s":0.013,"appointment_seconds":0.472},{"ordinal":103,"scheduled_utc":"2026-12-01T12:23:00.000Z","status":"success","requested_utc":"2026-12-01T12:23:00.013Z","completed_utc":"2026-12-01T12:23:00.448Z","received_bytes":369993,"request_seconds":0.43502627220004797,"start_lag_s":0.013,"appointment_seconds":0.448},{"ordinal":104,"scheduled_utc":"2026-12-01T12:28:15.000Z","status":"success","requested_utc":"2026-12-01T12:28:15.014Z","completed_utc":"2026-12-01T12:28:15.405Z","received_bytes":358481,"request_seconds":0.39032840775325894,"start_lag_s":0.014,"appointment_seconds":0.405},{"ordinal":105,"scheduled_utc":"2026-12-01T12:33:30.000Z","status":"success","requested_utc":"2026-12-01T12:33:30.014Z","completed_utc":"2026-12-01T12:33:30.476Z","received_bytes":371795,"request_seconds":0.4620318040251732,"start_lag_s":0.014,"appointment_seconds":0.476},{"ordinal":106,"scheduled_utc":"2026-12-01T12:38:45.000Z","status":"success","requested_utc":"2026-12-01T12:38:45.013Z","completed_utc":"2026-12-01T12:38:45.405Z","received_bytes":323846,"request_seconds":0.39292990509420633,"start_lag_s":0.013,"appointment_seconds":0.405},{"ordinal":107,"scheduled_utc":"2026-12-01T12:44:00.000Z","status":"success","requested_utc":"2026-12-01T12:44:00.013Z","completed_utc":"2026-12-01T12:44:00.435Z","received_bytes":366891,"request_seconds":0.42153427796438336,"start_lag_s":0.013,"appointment_seconds":0.435},{"ordinal":108,"scheduled_utc":"2026-12-01T12:49:15.000Z","status":"success","requested_utc":"2026-12-01T12:49:15.015Z","completed_utc":"2026-12-01T12:49:15.355Z","received_bytes":353795,"request_seconds":0.340189095120877,"start_lag_s":0.015,"appointment_seconds":0.355},{"ordinal":109,"scheduled_utc":"2026-12-01T12:54:30.000Z","status":"success","requested_utc":"2026-12-01T12:54:30.012Z","completed_utc":"2026-12-01T12:54:30.396Z","received_bytes":355994,"request_seconds":0.3844676809385419,"start_lag_s":0.012,"appointment_seconds":0.396},{"ordinal":110,"scheduled_utc":"2026-12-01T12:59:45.000Z","status":"success","requested_utc":"2026-12-01T12:59:45.013Z","completed_utc":"2026-12-01T12:59:45.510Z","received_bytes":344329,"request_seconds":0.49724950082600117,"start_lag_s":0.013,"appointment_seconds":0.51},{"ordinal":111,"scheduled_utc":"2026-12-01T13:05:00.000Z","status":"success","requested_utc":"2026-12-01T13:05:00.013Z","completed_utc":"2026-12-01T13:05:00.429Z","received_bytes":372250,"request_seconds":0.41590884095057845,"start_lag_s":0.013,"appointment_seconds":0.429},{"ordinal":112,"scheduled_utc":"2026-12-01T13:10:15.000Z","status":"success","requested_utc":"2026-12-01T13:10:15.014Z","completed_utc":"2026-12-01T13:10:15.530Z","received_bytes":401152,"request_seconds":0.5159148150123656,"start_lag_s":0.014,"appointment_seconds":0.53},{"ordinal":113,"scheduled_utc":"2026-12-01T13:15:30.000Z","status":"success","requested_utc":"2026-12-01T13:15:30.019Z","completed_utc":"2026-12-01T13:15:30.491Z","received_bytes":350762,"request_seconds":0.47185576101765037,"start_lag_s":0.019,"appointment_seconds":0.491}],"recorded":113,"requests":112,"received_bytes":40695284,"contrasts":{"request":{"orders":85,"on_time":84,"net":1.4557522123893805,"minus_gate":{"mean":0.10530973451327433,"ci95":[-0.12303097345132745,0.33719026548672554]},"minus_passive":{"mean":1.4557522123893805,"ci95":[0.8380309734513276,2.0832079646017694]},"minus_masked":{"mean":1.5309734513274336,"ci95":[0.911504424778761,2.15929203539823]}},"appointment":{"orders":85,"on_time":84,"net":1.4557522123893805,"minus_gate":{"mean":0.10530973451327433,"ci95":[-0.12303097345132745,0.33719026548672554]},"minus_passive":{"mean":1.4557522123893805,"ci95":[0.8380309734513276,2.0832079646017694]},"minus_masked":{"mean":1.5309734513274336,"ci95":[0.911504424778761,2.15929203539823]}}}},"signed_inputs":{"ground_result_sha256":"fec2aab676846d3bfc9a182d0148acd5b60beb14693f453ff40ec4a08092256d","goes_result_sha256":"ead296c78545c87b9ad4dc49e968fb5c5ddc7031ae2245294530fe275a83fe99","goes_evidence_sha256":"64e1c0a5cf9d4b61bd41494a69dacc2226820c401f0822ec4e75c2b46599c77e","ground_observations_sha256":"14d2daa33e4f37ba343670eb90098c8135ab4f1e84d86dc3d9aca70f4b1389e6"}}
+</script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const data = JSON.parse($("clock-data").textContent), ws = data.goes.windows, g = data.ground, rs = g.rows;
+const labels = { shared_if_worth: "按需调用 East", west_ensemble: "免费 West 集合", free_dense_flow: "免费 Farnebäck 稠密光流", west_persistence: "免费 West 持续性" };
+const status = { success: "成功", missed: "漏约", failed: "请求失败", bit_mismatch: "校验不符", pending: "待测", complete: "已结算", incomplete: "未完成" };
+let wi = 0, si = 0, ri = 0, mode = "request", timer = null;
+const format = (v, d = 3) => Number(v).toLocaleString("zh-CN", { maximumFractionDigits: d });
+const time = (v) => v ? v.slice(11, -1) : "—";
+const diff = (x, y) => (Date.parse(x) - Date.parse(y)) / 1e3;
+const f = (x, d = 3) => x === null || x === void 0 ? "—" : format(x, d);
+function node(tag, txt) {
+  const el = document.createElement(tag);
+  if (txt !== void 0) el.textContent = txt;
+  return el;
+}
+function put(id, ...items) {
+  $(id).replaceChildren(...items);
+}
+function stats(id, pairs2) {
+  put(id, ...pairs2.map(([v, t]) => {
+    const el = node("div");
+    el.append(node("b", v), node("span", t));
+    return el;
+  }));
+}
+function pairs(id, rows) {
+  put(id, ...rows.flatMap(([k, v]) => [node("dt", k), node("dd", v)]));
+}
+function tr(title, nums) {
+  const r = node("tr"), th = node("th", title);
+  th.scope = "row";
+  r.append(th, ...nums.map((x) => node("td", String(x))));
+  return r;
+}
+function stop() {
+  if (timer !== null) {
+    clearInterval(timer);
+    timer = null;
+  }
+  $("play").textContent = "播放八槽";
+}
+const complete = ws.filter((w) => w.status === "complete"), allSlots = complete.flatMap((w) => w.slots);
+const products = allSlots.reduce((sum, s) => sum + s.pass + s.fail + s.unknown, 0);
+const covered = allSlots.filter((s) => s.server_lead_s !== null && s.server_lead_s > 0).length;
+stats("goesStats", [[complete.length + " / " + ws.length, "已结算窗口"], [allSlots.length + " / 40", "已记录 West 扫描"], [covered + " / " + allSlots.length, "有独立时序证据的扫描"], [products, "逐地点产品"]]);
+if (data.status === "preview") $("preview").hidden = false;
+if (complete.length) {
+  let [lo, hi] = [0, 0];
+  complete.forEach((w) => {
+    lo += w.primary_minus_west[0];
+    hi += w.primary_minus_west[1];
+  });
+  const buys = complete.reduce((v, w) => v + w.orders, 0);
+  $("pooled").textContent = "已结算窗口共采购 " + buys + " 景。按需调用 East 比免费 West 集合的净效用总差为 [" + f(lo) + ", " + f(hi) + "] 个正确交付单位。区间两端允许未知产品取不同验收值。";
+}
+if (complete.length) {
+  const good = allSlots.reduce((n, s) => n + s.pass, 0), bad = allSlots.reduce((n, s) => n + s.fail, 0), changed = complete.reduce((n, w) => n + w.changed_vs_masked, 0);
+  const interpretable = complete.length >= 3 && good > 0 && bad > 0 && changed > 0;
+  $("interpretation").textContent = "已观察到 " + good + " 件合格、" + bad + " 件不合格及 " + (products - good - bad) + " 件未知。保持购单与费用相同，提供 East 读数相对遮蔽读数实际改变了 " + changed + " 件放行。原协议要求至少三个完整窗口、两种验收结果都出现、且至少一件放行受付费读数影响。" + (interpretable ? "已越过这三项支持门槛，结论范围为这些窗口。" : "已结算部分尚未满足全部支持门槛，单靠这里的观测无法估计一般天气下的付费获益。");
+}
+const rivalLabels = {west_ensemble:"基础 West 集合", west_persistence:"免费 West 持续性", free_dense_flow:"免费 Farnebäck 光流", always_whole:"始终调用 East 整景"};
+const sums = {};
+for (const key of Object.keys(rivalLabels)) {
+  const totals = {added:0,withdrawn:0,order_delta:0,net_bounds:[0,0]};
+  for (const w of complete) {
+    const v = w.comparators[key];
+    for (const field of ["added","withdrawn","order_delta"]) totals[field] += v[field];
+    totals.net_bounds[0] += v.net_bounds[0];
+    totals.net_bounds[1] += v.net_bounds[1];
+  }
+  sums[key] = totals;
+}
+if (complete.length) {
+  put("goesRivals", ...Object.entries(rivalLabels).map(([k,name])=>{
+    const v=sums[k];
+    const net=v.net_bounds[0]===v.net_bounds[1]?f(v.net_bounds[0]):"["+v.net_bounds.map(x=>f(x)).join(", ")+"]";
+    return tr(name,[v.added,v.withdrawn,v.order_delta,net]);
+  }));
+  const persistence=sums.west_persistence, flow=sums.free_dense_flow;
+  if ([persistence,flow].every(v=>v.added===0&&v.withdrawn===0)) {
+    $("strongFree").textContent="在这 "+products+" 件产品上，按需调用 East 的最终行动与免费持续性、免费 Farnebäck 光流分别逐项一致。相对两者的净效用差只来自购单的模拟费用。";
+  }
+}
+const changedSlots=ws.flatMap((w,i)=>(w.slots||[]).flatMap((s,j)=>
+  s.west_changes.added.concat(s.west_changes.withdrawn).some(Boolean)?[[i,j]]:[]));
+if (changedSlots.length) {
+  let cursor=0;
+  $("findChange").hidden=false;
+  $("findChange").onclick=()=>{
+    stop(); [wi,si]=changedSlots[cursor]; cursor=(cursor+1)%changedSlots.length;
+    renderWindow(); $("slot").focus();
+  };
+}
+if (data.goes.network) {
+  const net = data.goes.network;
+  $("goesBytes").textContent = "含几何检查在内，全程取得 " + net.west_objects + " 份 West 源文件和 " + net.east_objects + " 份 East 源文件，失败请求 " + net.failed_attempts + " 次。像素响应 " + format(net.pixel_bytes) + " B，" + net.catalog_requests + " 次目录响应正文 " + format(net.catalog_bytes) + " B，两者共 " + format(net.total_bytes) + " B。";
+}
+ws.forEach((w, i) => {
+  const b = node("button", w.anchor_utc.slice(11, 16));
+  b.type = "button";
+  b.append(node("small", status[w.status]));
+  b.setAttribute("aria-label", w.anchor_utc.slice(11, 16) + " " + status[w.status]);
+  b.onclick = () => {
+    stop();
+    wi = i;
+    si = 0;
+    renderWindow();
+  };
+  $("windows").append(b);
+});
+function siteRows() {
+  const w = ws[wi], pol = $("sitePolicy").value;
+  if (w.status !== "complete") return;
+  put("sites", ...w.site_totals.map((s) => {
+    const a = s.policies[pol];
+    return tr(s.site, [s.pass, a.released, a.incorrect, a.unknown]);
+  }));
+}
+function renderWindow() {
+  const w = ws[wi];
+  Array.from($("windows").children).forEach((b, i) => b.setAttribute("aria-pressed", String(wi === i)));
+  $("windowTitle").textContent = w.anchor_utc.slice(11, 16) + " UTC · " + status[w.status];
+  $("windowBody").hidden = w.status !== "complete";
+  if (w.status !== "complete") {
+    $("windowSummary").textContent = w.status === "pending" ? "本窗尚无结算，没有未来扫描或交付数字可显示。" : "该预约保留在原序列中，没有可核验的完整八槽。";
+    return;
+  }
+  $("windowSummary").textContent = w.sites + " 处共同地点，8 次后续扫描。主策略本窗购买 " + w.orders + " 景 East。";
+  $("slot").value = si + 1;
+  $("slotN").textContent = si + 1;
+  const s = w.slots[si], v = w.witness, yes = s.server_lead_s !== null && s.server_lead_s > 0;
+  $("seen").className = "pill" + (yes ? "" : " late");
+  $("seen").textContent = yes ? "GitHub 见证早于本槽扫描" : v.status === "unregistered" ? "本窗未登记外部见证" : v.status === "no_receipt" ? "本窗未取得外部时刻" : "本槽早于或等于 GitHub 保守上界";
+  pairs("clock", [["本机采购封存", time(w.purchase_utc)], ["本机交付封存", time(w.delivery_utc)], ["本机光流封存", time(w.flow_utc)], ["GitHub 工作流创建", time(v.created_utc)], ["GitHub 保守上界", time(v.upper_utc)], ["West 实际扫描开始", time(s.scan_utc)], ["West 档案上架", time(s.published_utc)]]);
+  $("leadText").textContent = "本机交付封存到扫描相隔 " + f(diff(s.scan_utc, w.delivery_utc)) + " 秒。" + (s.server_lead_s === null ? "此外部时差未知。" : "扫描开始减去服务器保守上界为 " + f(s.server_lead_s) + " 秒。");
+  put("slotActions", ...Object.entries(labels).map(([k, v2]) => {
+    const r = s.policies[k];
+    return tr(v2, [r.released, r.correct, r.incorrect, r.unknown]);
+  }));
+  $("slotTruth").textContent = "全部地点中 " + s.pass + " 件合格，" + s.fail + " 件不合格，" + s.unknown + " 件未知。";
+  const added=s.west_changes.added, withdrawn=s.west_changes.withdrawn;
+  const a=added.reduce((x,y)=>x+y,0), b=withdrawn.reduce((x,y)=>x+y,0);
+  if (a||b) {
+    $("slotTruth").textContent += " 相对基础 West 集合，新增 "+a+" 件、撤回 "+b+" 件。新增的合格/不合格/未知数为 "+added.join("/")+"，撤回的合格/不合格/未知数为 "+withdrawn.join("/")+"。";
+  }
+  siteRows();
+}
+$("slot").oninput = (e) => {
+  stop();
+  si = Number(e.target.value) - 1;
+  renderWindow();
+};
+$("play").onclick = () => {
+  if (timer !== null) {
+    stop();
+    return;
+  }
+  if (si === 7) si = 0;
+  renderWindow();
+  $("play").textContent = "暂停";
+  timer = setInterval(() => {
+    si++;
+    renderWindow();
+    if (si === 7) stop();
+  }, 1200);
+};
+$("sitePolicy").onchange = siteRows;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stop();
+});
+const late = rs.findIndex((r) => r.start_lag_s !== null && r.start_lag_s >= 1), missed = rs.findIndex((r) => r.status === "missed");
+const nMiss = rs.filter((r) => r.status === "missed").length;
+stats("archiveStats", [[g.recorded + " / " + rs.length, "已登记结果"], [g.requests, "实际发出请求"], [format(g.received_bytes) + " B", "实际收到字节"], [nMiss, "漏约且未补发"]]);
+rs.forEach((r, i) => {
+  const title = "第 " + r.ordinal + " 单 · " + r.scheduled_utc.slice(11, 19) + " · " + status[r.status];
+  const opt = node("option", title);
+  opt.value = i;
+  $("reservation").append(opt);
+  const b = node("button", r.ordinal);
+  b.type = "button";
+  b.title = title;
+  b.setAttribute("aria-label", title);
+  b.className = r.status === "pending" ? "future" : r.status !== "success" ? "gap" : r.start_lag_s >= 1 ? "lag" : "";
+  b.onclick = () => {
+    ri = i;
+    renderGround();
+  };
+  $("reservations").append(b);
+});
+function renderGround() {
+  const r = rs[ri], elapsed = mode === "request" ? r.request_seconds : r.appointment_seconds;
+  $("request").setAttribute("aria-pressed", String(mode === "request"));
+  $("appointment").setAttribute("aria-pressed", String(mode === "appointment"));
+  $("reservation").value = ri;
+  Array.from($("reservations").children).forEach((b, i) => b.setAttribute("aria-pressed", String(i === ri)));
+  $("clockDescription").textContent = mode === "request" ? "主计时从请求真正发出开始，用单调时钟计到返回值已校验。晚启动期间不计入这段耗时。" : "敏感性分析从预约时刻开始，用墙钟计到校验结束。请求发出前的进程等待也占用后续交付槽。";
+  $("groundTitle").textContent = "第 " + r.ordinal + " 单 · " + status[r.status];
+  pairs("groundClock", [["原预约 UTC", time(r.scheduled_utc)], ["实际请求 UTC", time(r.requested_utc)], ["校验完成 UTC", r.status === "success" ? time(r.completed_utc) : r.completed_utc ? time(r.completed_utc) + "（请求结束）" : "—"], ["启动等待", r.start_lag_s === null ? "—" : f(r.start_lag_s) + " 秒"], ["本时钟经过", elapsed === null ? "—" : f(elapsed, 4) + " 秒"], ["收到字节", r.status === "pending" ? "待测" : format(r.received_bytes) + " B"]]);
+  const arrival = elapsed === null ? null : Math.max(1, Math.ceil(elapsed));
+  $("groundMeaning").textContent = r.status === "pending" ? "未到结算。" : r.status !== "success" ? "此单没有有效返回。若冻结策略为它下单，则照收原模拟费。" : arrival >= 8 ? "若冻结策略为此单下单，返回已赶不上八个交付槽。" : "若冻结策略为此单下单，第 " + (arrival + 1) + " 槽可首次使用返回值。";
+  if (!g.contrasts) {
+    $("groundResults").textContent = "全预约的两种时钟政策比较将在全部 113 个登记结果收齐后显示。";
+    return;
+  }
+  const c = g.contrasts[mode], bl = node("div");
+  bl.append(node("h3", "原冻结政策 · 一秒槽、全部 113 个预约"), node("p", "完整时域政策实际选择 " + c.orders + " 单，按当前时钟 " + c.on_time + " 单能在队列内使用。下表单位为每地点正确交付效用，区间为按地点配对的 2,000 次 bootstrap。"));
+  const tab = node("table"), head = node("thead"), row = node("tr");
+  ["完整时域减去对照", "均值", "95% 区间"].forEach((t) => row.append(node("th", t)));
+  head.append(row);
+  tab.append(head);
+  const body = node("tbody");
+  for (const [k, name] of [["minus_gate", "监督门控"], ["minus_passive", "被动免费"], ["minus_masked", "同购单遮蔽"]]) {
+    const v = c[k];
+    body.append(tr(name, [f(v.mean, 4), "[" + v.ci95.map((a) => f(a, 4)).join(", ") + "]"]));
+  }
+  tab.append(body);
+  bl.append(tab);
+  put("groundResults", bl);
+}
+["request", "appointment"].forEach((id) => $(id).onclick = () => {
+  mode = id;
+  renderGround();
+});
+$("reservation").onchange = (e) => {
+  ri = Number(e.target.value);
+  renderGround();
+};
+for (const [id, i] of [["exception", late], ["missed", missed]]) {
+  $(id).disabled = i < 0;
+  $(id).onclick = () => {
+    ri = i;
+    renderGround();
+  };
+}
+$("download").onclick = () => {
+  const u = URL.createObjectURL(new Blob([$("clock-data").textContent], { type: "application/json" }));
+  const a = node("a");
+  a.href = u;
+  a.download = "observation-clock-data.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 1e3);
+};
+if (data.signed_inputs) {
+  const names = { ground_result_sha256: "档案最终报告", goes_result_sha256: "云图最终报告", goes_evidence_sha256: "云图封存证据包", ground_observations_sha256: "档案原观测记录" };
+  const dl = node("dl");
+  dl.className = "timeRows";
+  Object.entries(data.signed_inputs).forEach(([k, v]) => dl.append(node("dt", names[k] + " SHA-256"), node("dd", v)));
+  $("hashes").append(dl);
+}
+renderWindow();
+renderGround();
+</script></body></html>

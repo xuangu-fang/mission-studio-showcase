@@ -40,7 +40,9 @@ jobs:
       - name: Recompute all Indonesia third-opinion intervals from anonymous block counts
         run: python3 -B -S examples/indonesia-review/verify.py --package apps/web/dist/reports/third-review-evidence.zip
       - name: Recalculate the pre-order price decomposition
-        run: python3 -B -S examples/indonesia-review/verify_prices.py apps/web/dist/reports/third-review-prices.json
+        run: python3 -B -S examples/indonesia-review/verify_prices.py apps/web/dist/reports/third-review-prices.json --capacity apps/web/dist/reports/third-review-capacity.json
+      - name: Recalculate the registered frequency support and fee contract
+        run: python3 -B -S examples/indonesia-review/verify_frequency.py apps/web/dist/reports/third-review-frequency.json
       - name: Configure GitHub Pages
         if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
@@ -66,6 +68,26 @@ jobs:
           test -d apps/web/dist/cesium/Workers
           test -f apps/web/dist/cesium/Assets/approximateTerrainHeights.json
           grep -q '/mission-studio-showcase/assets/' apps/web/dist/index.html
+      - name: Verify the offline observation clock against its downloadable data
+        run: |
+          python3 -B -S - <<'PYTHON'
+          import json
+          import re
+          from pathlib import Path
+
+          root = Path("apps/web/dist/reports")
+          payload = (root / "observation-clock-data.json").read_bytes()
+          page = (root / "observation-clock.html").read_bytes()
+          inline = re.search(rb'<script type="application/json" id="clock-data">(.*?)</script>', page, re.S)
+          assert inline and inline[1] == payload
+          data = json.loads(payload)
+          assert data["status"] == "final" and len(data["goes"]["windows"]) == 5
+          archive = data["ground"]
+          assert len(archive["rows"]) == archive["recorded"] == 113
+          assert sum(row["received_bytes"] for row in archive["rows"]) == archive["received_bytes"]
+          for name in ("index.html", "evidence-review.html"):
+              assert 'href="observation-clock.html"' in (root / name).read_text()
+          PYTHON
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:
